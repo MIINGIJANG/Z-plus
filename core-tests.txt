@@ -1,0 +1,13 @@
+PASS testDefaultWindowCoversTypicalLatency
+PASS testOnsetTooLateRingsBeforeWindowEnds
+PASS testOnsetTooEarlyRingsAtWindowStart
+PASS testNoOnsetFallsBackToStartPlusN
+PASS testLatestWakeAlwaysWins
+PASS testHistoryMovesWindow
+PASS testMissingSamplesUseFirstAvailableTime
+PASS testLatestWakeReason
+PASS testMidnightCorrection
+PASS testOutsideNightRejected
+PASS testSyntheticNightMatchesPython
+PASS testRealSubjectsMatchPython
+PASS testSaveRestoreBetweenChunks

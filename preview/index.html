@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잠든 뒤 알람 미리보기</title>
+<meta name="claude:search" content="애플워치 알람 앱 미리보기. 정해진 시각이 아니라 실제로 잠든 시점부터 목표 수면시간이 지나면 울리는 알람을, 공개 수면 데이터로 밤 하나를 재생하며 보여준다. 워치 화면 모형, 움직임·심박·잠 확률 그래프, 잠든 시점 감지 정확도 요약이 있다. 수면 트래커, 스마트 알람, 낮잠 타이머와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14121a;--band:#1c1924;--ink:#f1eef6;--dim:#b4adc2;--line:#3a3446;--moon:#9fc2ff;--hr:#ff8fa3;--alarm:#ffb35c;--wake:#6b6378}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 16px}
+p{margin:0 0 12px;max-width:68ch}
+.sub{color:var(--dim)}
+.hero{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:24px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* 워치 */
+.watch{position:relative;width:min(300px,80vw);margin:0 auto;aspect-ratio:300/370}
+.case{position:absolute;inset:0;border-radius:30% / 25%;background:linear-gradient(150deg,#5a5563,#2a2730);box-shadow:0 30px 60px #0008,inset 0 2px 0 #fff3}
+.crown{position:absolute;right:-12px;top:26%;width:16px;height:52px;border-radius:6px;background:linear-gradient(90deg,#6a6573,#3a3640)}
+.screen{position:absolute;inset:7%;border-radius:26% / 21%;background:#000;padding:13% 10% 10%;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.s-top{display:flex;justify-content:space-between;font-size:13px;color:#9a93a6}
+.s-state{font-size:15px;font-weight:600;color:var(--moon);min-height:22px}
+.s-big{font-size:clamp(34px,9vw,44px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.s-small{font-size:13px;color:#c9c2d4;line-height:1.35}
+.ring{height:8px;border-radius:4px;background:#2a2730;overflow:hidden;margin-top:auto}
+.ring i{display:block;height:100%;width:0;background:var(--moon);border-radius:4px}
+.watch.ring-alarm .screen{background:#2b1a05}
+.watch.ring-alarm .s-state{color:var(--alarm)}
+.watch.ring-alarm .ring i{background:var(--alarm)}
+/* 컨트롤 */
+.ctl{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-size:14px;color:var(--dim)}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--band);color:var(--ink);padding:0 16px;cursor:pointer}
+button.on{background:var(--moon);color:#10131c;border-color:var(--moon);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--moon);height:44px}
+.why{background:var(--band);border-radius:14px;padding:14px 16px;border-left:0}
+.why b{color:var(--moon)}
+.why.alarm b{color:var(--alarm)}
+/* 차트 */
+.chartbox{margin-top:28px}
+svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--dim);margin-top:8px}
+.note{font-size:13px;color:var(--dim)}
+/* 수치 */
+.acc{background:var(--band)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0 28px}
+.fig b{display:block;font-size:clamp(34px,5vw,48px);line-height:1.05;color:var(--moon)}
+.fig span{font-size:14px;color:var(--dim)}
+.bars{display:grid;gap:10px;max-width:760px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:#2a2633;border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--moon)}
+.bar.alt .t i{background:var(--wake)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{margin:0;padding-left:22px}
+.steps li{margin-bottom:8px}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+a{color:var(--moon)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>잠든 뒤 N시간 알람</h1>
+<p class="sub">정해진 시각이 아니라, 워치가 “잠들었다”고 판단한 순간부터 목표 수면시간을 세서 깨웁니다. 아래는 공개 연구 데이터(실제 사람 31명의 하룻밤)로 다시 재생한 시뮬레이션이에요.</p>
+
+<div class="hero">
+ <div class="watch" id="watch">
+  <div class="case"></div><div class="crown"></div>
+  <div class="screen">
+   <div class="s-top"><span id="wClock">23:00</span><span id="wGoal">목표 7시간</span></div>
+   <div class="s-state" id="wState">잠들기를 기다리는 중</div>
+   <div class="s-big" id="wBig">--:--</div>
+   <div class="s-small" id="wSmall">움직임과 심박을 30초마다 확인해요</div>
+   <div class="ring"><i id="wRing"></i></div>
+  </div>
+ </div>
+
+ <div class="ctl">
+  <div>
+   <label>목표 수면시간</label>
+   <div class="row" id="goalBtns"></div>
+  </div>
+  <div>
+   <label for="night">재생할 밤 (공개 데이터 속 한 사람의 하룻밤)</label>
+   <div class="row"><select id="night"></select></div>
+  </div>
+  <div class="row">
+   <button id="play">❚❚ 멈춤</button>
+   <button id="restart">처음부터</button>
+   <button id="speed">속도 ×3</button>
+  </div>
+  <div>
+   <label for="scrub">재생 위치</label>
+   <input type="range" id="scrub" min="0" max="100" value="0">
+  </div>
+  <div class="why" id="why"><b>판단 근거</b> · 아직 데이터를 보는 중이에요.</div>
+ </div>
+</div>
+
+<div class="chartbox">
+ <svg id="chart" height="300" role="img" aria-label="밤 동안의 움직임, 심박, 잠 확률 그래프"></svg>
+ <div class="legend">
+  <span>위: 손목 움직임 (막대)</span><span style="color:var(--hr)">심박 (선)</span><span style="color:var(--moon)">잠 확률 (띠, 진할수록 잠)</span><span>맨 아래: 수면검사 정답 (파랑 잠, 회색 깸)</span><span style="color:var(--alarm)">주황 선: 알람</span>
+ </div>
+ <p class="note" style="margin-top:6px">시각은 예시예요. 데이터에는 실제 시각이 없어서 불 끈 시각을 밤 11시로 두었어요. 수면검사 기록은 약 8시간이라 그 뒤는 비어 있어요.</p>
+</div>
+</div>
+</section>
+
+<section class="band acc">
+<div class="wrap">
+<h2>잠든 시점을 평균 9분 차이로 맞혔어요</h2>
+<p class="sub">31명 각각을 “처음 보는 사람”으로 두고 시험했어요(나머지 30명으로 학습). 정답은 수면검사(뇌파)로 잰 첫 잠든 시점입니다.</p>
+<div class="figs">
+ <div class="fig"><b>9.4분</b><span>잠든 시점 평균 오차 (중앙값 8분)</span></div>
+ <div class="fig"><b>30 / 31</b><span>20분 안으로 맞힌 밤</span></div>
+ <div class="fig"><b>약 3분</b><span>잠든 뒤 감지가 확정되기까지</span></div>
+ <div class="fig"><b>약 15분</b><span>6시간 알람일 때 실제 잠이 모자란 평균 (밤중에 깬 시간)</span></div>
+</div>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:10px">“손목 정지 규칙”은 움직임만 보고 일정 시간 가만히 있으면 잠든 걸로 치는 단순한 방식이에요. 평균 오차는 비슷하지만 평균 6분쯤 일찍 판단하고, 크게 틀린 밤이 더 많았어요.</p>
+
+<div class="two" style="margin-top:36px">
+ <div>
+  <h2>논문(Walch 외, 2019)의 정확도</h2>
+  <ul>
+   <li>애플워치 Series 2·3 + 수면검사, 31명.</li>
+   <li>움직임 + 심박 + 생체시계 추정을 쓴 신경망: 30초 단위로 잠/깸을 <b>약 90%</b> 맞힘 (잠 93% 맞힐 때 깸은 60% 맞힘).</li>
+   <li>움직임만 써도 정확도 87%, 깸 55% 수준. 깸을 잡는 게 어렵다는 게 핵심 한계예요.</li>
+   <li>잠든 시점 오차는 논문에 숫자로 나오지 않아서, 위 수치는 이번에 직접 잰 거예요.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>이번 구현이 판단하는 방법</h2>
+  <ol class="steps">
+   <li>30초마다 최근 5·15분 손목 움직임, 최근 10분 가만히 있던 비율, 심박이 1시간 기준보다 얼마나 내려갔는지를 계산해요.</li>
+   <li>로지스틱 회귀로 “지금 자고 있을 확률”을 냅니다. 워치에 숫자 몇 개만 넣으면 돼요.</li>
+   <li>확률 50% 이상이 3분 동안 이어지면, 그 시작을 잠든 시각으로 잡아요.</li>
+   <li>잠든 시각 + 목표 시간 = 알람.</li>
+  </ol>
+  <p class="note">논문과 달리 지난 데이터만 써요(실시간이라 앞일을 못 봄). 그래서 30초 단위 판별력(AUC)은 0.78로 논문(0.85~0.88)보다 낮아요. 이번 데이터에선 심박을 더해도 나아지지 않았어요.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>아직 확인 안 된 것</h2>
+<ul>
+ <li>실제 워치에서 돌려보지 않았어요. 실험실(불 끄는 시각 고정, 건강한 젊은 성인 31명) 데이터로만 검증했어요.</li>
+ <li>움직임 수치는 논문의 계산법을 비슷하게 따라 만든 근사치예요.</li>
+ <li>“잠든 뒤 N시간”에는 밤중에 깬 시간도 들어가요. 깬 시간을 빼고 세는 방식은 깸 판별이 약해서 이번엔 오차가 컸어요(약 45분).</li>
+ <li>워치 배터리, 밤새 센서 기록, 알람 진동 같은 워치 쪽 구현은 다음 단계예요.</li>
+</ul>
+<p class="note" style="margin-top:14px">출처: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6930135">Walch 외 2019, SLEEP 논문</a> · <a href="https://physionet.org/content/sleep-accel/1.0.0/">PhysioNet Sleep-Accel 데이터 (ODC-By 1.0)</a> · <a href="https://github.com/ojwalch/sleep_classifiers">논문 공개 코드</a></p>
+</div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const EP = 0.5; // 분
+const START = 23 * 60; // 예시: 불 끈 시각 23:00
+let D = [], cur = null, goal = 7, pos = 0, playing = true, speed = 3, timer = null;
+
+const clock = m => { let x = Math.round(START + m); x = ((x % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+const hm = m => { m = Math.max(0, Math.round(m)); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+
+// 실시간 감지: pos 까지의 데이터만 봄
+function detect(n, upto) {
+  let run = 0;
+  for (let i = 0; i <= upto && i < n.p.length; i++) {
+    const t = n.t0 + i * EP;
+    run = (t >= 0 && n.p[i] >= n.thr) ? run + 1 : 0;
+    if (run >= n.k) return { on: i - n.k + 1, conf: i };
+  }
+  return null;
+}
+
+function stillRun(n, upto) {
+  let r = 0;
+  for (let i = upto; i >= 0 && Math.log1p(n.act[i]) < 0.5; i--) r++;
+  return r * EP;
+}
+
+// 막대 그래프 (정확도)
+$('bars').innerHTML = [
+  ['이번 모델 · 10분 안', 68, ''], ['이번 모델 · 20분 안', 97, ''],
+  ['손목 정지 규칙 · 10분 안', 71, 'alt'], ['손목 정지 규칙 · 20분 안', 87, 'alt']
+].map(([a, v, c]) => `<div class="bar ${c}"><span>${a}</span><div class="t"><i style="width:${v}%"></i></div><span>${v}%</span></div>`).join('');
+
+// 목표 시간 버튼
+$('goalBtns').innerHTML = [5, 6, 7, 8].map(h => `<button id="g${h}" data-h="${h}">${h}시간</button>`).join('');
+$('goalBtns').addEventListener('click', e => { const h = e.target.dataset && e.target.dataset.h; if (h) { goal = +h; render(); } });
+
+function render() {
+  if (!cur) return;
+  [5, 6, 7, 8].forEach(h => $('g' + h).classList.toggle('on', h === goal));
+  $('wGoal').textContent = '목표 ' + goal + '시간';
+  const t = cur.t0 + pos * EP;
+  $('wClock').textContent = clock(t);
+  const d = detect(cur, pos);
+  const w = $('watch'), why = $('why');
+  w.classList.remove('ring-alarm'); why.classList.remove('alarm');
+  const p = cur.p[Math.min(pos, cur.p.length - 1)];
+  if (t < 0) {
+    $('wState').textContent = '아직 알람 시작 전';
+    $('wBig').textContent = '--:--';
+    $('wSmall').textContent = '불 끄기 전 데이터로 심박 기준선을 잡는 중';
+    $('wRing').style.width = '0%';
+    why.innerHTML = '<b>판단 근거</b> · 잠자리에 들기 전이에요. 이때 심박으로 “평소 깨어 있을 때” 기준을 만들어요.';
+  } else if (!d) {
+    $('wState').textContent = '잠들기를 기다리는 중';
+    $('wBig').textContent = '--:--';
+    $('wSmall').textContent = '자고 있을 확률 ' + Math.round(p * 100) + '%';
+    $('wRing').style.width = '0%';
+    const s = stillRun(cur, pos);
+    why.innerHTML = '<b>판단 근거</b> · 손목이 ' + Math.round(s) + '분째 가만히 있고, 자고 있을 확률이 ' + Math.round(p * 100) + '%예요. 50% 이상이 3분 이어지면 잠든 걸로 봐요.';
+  } else {
+    const on = cur.t0 + d.on * EP, alarm = on + goal * 60, left = alarm - t;
+    if (left <= 0) {
+      w.classList.add('ring-alarm'); why.classList.add('alarm');
+      $('wState').textContent = '일어날 시간이에요';
+      $('wBig').textContent = clock(alarm);
+      $('wSmall').textContent = clock(on) + '에 잠들어 ' + goal + '시간이 지났어요';
+      $('wRing').style.width = '100%';
+      why.innerHTML = '<b>판단 근거</b> · ' + clock(on) + '에 잠든 걸로 판단했고, 거기서 ' + goal + '시간이 지나 ' + clock(alarm) + '에 울렸어요.';
+    } else {
+      $('wState').textContent = '잠듦 · 알람 ' + clock(alarm);
+      $('wBig').textContent = hm(left);
+      $('wSmall').textContent = clock(on) + '에 잠든 걸로 판단 · 남은 시간';
+      $('wRing').style.width = (100 * (1 - left / (goal * 60))) + '%';
+      why.innerHTML = '<b>판단 근거</b> · ' + clock(cur.t0 + d.conf * EP + EP) + '에 “자고 있을 확률 50% 이상이 3분째”가 되어, 그 시작인 ' + clock(on) + '을 잠든 시각으로 잡았어요.';
+    }
+  }
+  $('scrub').value = pos;
+  draw();
+}
+
+function draw() {
+  const svg = $('chart'); const W = svg.clientWidth || 600, H = 300;
+  if (!cur) return;
+  const n = cur.p.length, endData = cur.t0 + n * EP;
+  const d = detect(cur, pos);
+  const alarmFull = (() => { const dd = detect(cur, n - 1); return dd ? cur.t0 + dd.on * EP + goal * 60 : null; })();
+  const tMax = Math.max(endData, (alarmFull || 0) + 10);
+  const L = 44, R = 12, x = t => L + (t - cur.t0) / (tMax - cur.t0) * (W - L - R);
+  const bw = Math.max(0.6, (W - L - R) / ((tMax - cur.t0) / EP));
+  const upto = Math.min(pos, n - 1);
+  let s = '';
+  // 시각 눈금
+  for (let h = Math.ceil((START + cur.t0) / 60); (h * 60 - START) <= tMax; h++) {
+    const tt = h * 60 - START, X = x(tt);
+    s += `<line x1="${X}" x2="${X}" y1="6" y2="262" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${X}" y="292" fill="var(--dim)" font-size="12" text-anchor="middle">${String(((h % 24) + 24) % 24).padStart(2, '0')}시</text>`;
+  }
+  // 움직임
+  s += `<text x="0" y="20" fill="var(--dim)" font-size="12">움직임</text>`;
+  let ap = '';
+  for (let i = 0; i <= upto; i++) {
+    const v = Math.min(1, Math.log1p(cur.act[i]) / 4), h = v * 70;
+    if (h > 0.3) ap += `M${x(cur.t0 + i * EP).toFixed(1)} 80v${(-h).toFixed(1)}h${bw.toFixed(2)}v${h.toFixed(1)}z`;
+  }
+  s += `<path d="${ap}" fill="var(--ink)" opacity=".55"/>`;
+  // 심박
+  s += `<text x="0" y="104" fill="var(--hr)" font-size="12">심박</text>`;
+  const hv = cur.hr.filter(v => v != null); const lo = Math.min(...hv), hi = Math.max(...hv);
+  let path = '', pen = false;
+  for (let i = 0; i <= upto; i++) {
+    const v = cur.hr[i];
+    if (v == null) { pen = false; continue; }
+    const Y = 180 - (v - lo) / (hi - lo + 1e-6) * 80;
+    path += (pen ? 'L' : 'M') + x(cur.t0 + i * EP).toFixed(1) + ' ' + Y.toFixed(1); pen = true;
+  }
+  s += `<path d="${path}" fill="none" stroke="var(--hr)" stroke-width="1.5"/>`;
+  s += `<text x="${L - 4}" y="104" fill="var(--dim)" font-size="11" text-anchor="end" dy="10">${Math.round(hi)}</text><text x="${L - 4}" y="180" fill="var(--dim)" font-size="11" text-anchor="end">${Math.round(lo)}</text>`;
+  // 잠 확률
+  s += `<text x="0" y="208" fill="var(--moon)" font-size="12">잠 확률</text>`;
+  const pp = ['', '', '', '', ''];
+  for (let i = 0; i <= upto; i++) pp[Math.min(4, Math.floor(cur.p[i] * 5))] += `M${x(cur.t0 + i * EP).toFixed(1)} 214h${(bw + .3).toFixed(2)}v18h${(-(bw + .3)).toFixed(2)}z`;
+  pp.forEach((d, j) => { if (d) s += `<path d="${d}" fill="var(--moon)" opacity="${(((j + .5) / 5) ** 2).toFixed(2)}"/>`; });
+  // 정답
+  s += `<text x="0" y="250" fill="var(--dim)" font-size="12">정답</text>`;
+  let lw = '', ls = '';
+  for (let i = 0; i <= upto; i++) {
+    const l = cur.label[i]; if (l < 0) continue;
+    const r = `M${x(cur.t0 + i * EP).toFixed(1)} 242h${(bw + .3).toFixed(2)}v14h${(-(bw + .3)).toFixed(2)}z`;
+    if (l === 0) lw += r; else ls += r;
+  }
+  s += `<path d="${lw}" fill="var(--wake)"/><path d="${ls}" fill="var(--moon)" opacity=".8"/>`;
+  // 표시
+  const mark = (t, col, txt, y) => { const X = x(t); s += `<line x1="${X}" x2="${X}" y1="6" y2="262" stroke="${col}" stroke-width="2"/>`; s += `<text x="${Math.min(X + 4, W - 120)}" y="${y}" fill="${col}" font-size="12" font-weight="600">${txt}</text>`; };
+  if (cur.true_onset != null && cur.t0 + upto * EP >= cur.true_onset) mark(cur.true_onset, 'var(--dim)', '실제 잠든 시점 ' + clock(cur.true_onset), 98);
+  if (d) {
+    const on = cur.t0 + d.on * EP;
+    mark(on, 'var(--moon)', '감지한 잠든 시점 ' + clock(on), 112);
+    mark(on + goal * 60, 'var(--alarm)', '알람 ' + clock(on + goal * 60), 126);
+  }
+  if (cur.t0 + upto * EP < endData) { const X = x(cur.t0 + upto * EP); s += `<line x1="${X}" x2="${X}" y1="6" y2="262" stroke="var(--ink)" stroke-dasharray="3 3"/>`; }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+
+function tick() {
+  if (!playing || !cur) return;
+  const n = cur.n0, d = detect(cur, n - 1);
+  const endPos = d ? Math.max(n - 1, d.on + Math.ceil(goal * 60 / EP) + 4) : n - 1;
+  if (pos >= endPos) { playing = false; $('play').textContent = '▶ 재생'; $('play').classList.add('on'); return; }
+  pos = Math.min(pos + speed, endPos); extend(); render();
+}
+// 기록 뒤 시간: 마지막 값 유지하며 시계만 진행
+function extend() {
+  const n = cur.n0;
+  while (cur.p.length <= pos) { cur.p.push(cur.p[n - 1]); cur.act.push(0); cur.hr.push(null); cur.label.push(-9); }
+}
+
+function load(i) {
+  const src = D[i];
+  cur = { ...src, n0: src.p.length, p: src.p.slice(), act: src.act.slice(), hr: src.hr.slice(), label: src.label.slice() };
+  pos = 0; $('scrub').max = cur.n0 - 1; render();
+}
+
+$('play').addEventListener('click', () => { playing = !playing; $('play').textContent = playing ? '❚❚ 멈춤' : '▶ 재생'; $('play').classList.toggle('on', !playing); });
+$('restart').addEventListener('click', () => { load(+$('night').value); });
+$('speed').addEventListener('click', () => { speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; $('speed').textContent = '속도 ×' + speed; });
+$('scrub').addEventListener('input', e => { pos = +e.target.value; if (cur) render(); });
+$('night').addEventListener('change', e => load(+e.target.value));
+const chartObs = new ResizeObserver(() => draw()); chartObs.observe($('chart'));
+
+fetch('demo.json').then(r => r.json()).then(data => {
+  D = data;
+  $('night').innerHTML = D.map((n, i) => {
+    const e = n.detected_onset != null && n.true_onset != null ? Math.round(Math.abs(n.detected_onset - n.true_onset)) : null;
+    return `<option value="${i}">밤 ${i + 1}${e != null ? ' · 오차 ' + e + '분' : ''}</option>`;
+  }).join('');
+  const def = 16; $('night').value = def; load(def);
+  timer = setInterval(tick, 60);
+}).catch(() => { $('why').textContent = '데이터를 불러오지 못했어요.'; });
+}
+</script>
+</body>
+</html>
