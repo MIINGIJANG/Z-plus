@@ -1,46 +1,64 @@
 # Z+
 
-정해진 시각이 아니라, 워치가 잠든 시점을 감지한 순간부터 목표 수면시간 N시간이 지나면 울리는 알람.
+[![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-1d1d1f?style=flat-square&logo=github&logoColor=white)](https://miingijang.github.io/Z-plus/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/MIINGIJANG/Z-plus/test.yml?style=flat-square&label=tests)](https://github.com/MIINGIJANG/Z-plus/actions/workflows/test.yml)
 
-## 출처
-- Walch 외 2019, SLEEP: https://pmc.ncbi.nlm.nih.gov/articles/PMC6930135
-- 데이터 Sleep-Accel (PhysioNet, ODC-By 1.0): https://physionet.org/content/sleep-accel/1.0.0/ (AWS 공개 미러 physionet-open 에서 받음)
-- 논문 코드: https://github.com/ojwalch/sleep_classifiers
+Z+는 정해진 시각이 아니라 애플워치가 잠든 시점을 감지한 순간부터 목표 수면시간 N시간이 지나면 울리는 알람이에요. 손목 움직임으로 잠든 시각을 추정하는 모델과 이를 쓰는 watchOS 앱 초안이 들어 있어요. 실험실 데이터 31명으로 검증했을 때 잠든 시점 오차는 평균 9.4분이고, 집에서의 정확도와 워치 알람 전달은 아직 검증하지 못했어요.
 
-## 실행
+**자세한 내용은 [프로젝트 개요 문서](docs/overview.md)를 참고하세요.**
+
+<img src="docs/assets/demo-iphone.webp" width="300">
+
+## 시작하기
+
+> [!NOTE]
+> 워치 앱은 초안이라 Mac의 Xcode 16 이상과 실제 애플워치가 필요해요. 위 화면은 합성 데이터로 만든 예시예요.
+
+1. 저장소를 내려받으세요:
+
+```bash
+git clone https://github.com/MIINGIJANG/Z-plus.git
 ```
-python3 -I src/preprocess.py <sleep-accel 폴더> <epoch 폴더>
-python3 -I src/model.py <epoch 폴더> <결과 폴더>
+
+2. 판단 로직을 먼저 검사하세요:
+
+```bash
+cd Z-plus/watch-app/SleepOnsetCore
+swift test --skip ReferenceTests.testRealSubjectsMatchPython
 ```
-필요: numpy, scipy, scikit-learn. 원본 데이터(2.2GB)는 여기 저장하지 않음.
 
-## 로직 (실시간, 지난 데이터만 사용)
-1. 30초마다 특징 6개: 최근 5·15분 움직임, 최근 10분 최대 움직임, 10분 정지 비율, 심박의 1시간 기준선 대비 하강, 10분 심박 흔들림
-2. 로지스틱 회귀로 p(잠). 계수는 results/model.json (워치에 그대로 이식 가능)
-3. p >= 0.5 가 6 epoch(3분) 연속이면 그 첫 epoch 을 잠든 시각으로 (소급)
-4. 알람 = 잠든 시각 + N시간
+3. 앱 프로젝트를 만드세요:
 
-## 결과 (31명, 피험자 단위 교차검증, 감지 규칙도 훈련 피험자로만 고름)
-- 잠든 시점(첫 수면 epoch) 오차: 평균 9.4분, 중앙 8분, 10분 이내 68%, 20분 이내 97%(30/31), 최대 37.5분
-- 감지 확정 지연: 중앙 3분
-- 30초 단위 잠/깸 AUC 0.78 (논문 0.82~0.88, 논문은 앞뒤 데이터를 모두 봄)
-- 손목 정지 규칙(움직임만): 평균 8.3분이지만 약 6분 일찍 판단, 20분 이내 87%
-- 6시간 알람이면 실제 잠은 평균 345분(밤중 깸 포함)
-- 자세한 수치: results/results.json
+```bash
+brew install xcodegen
+cd Z-plus/watch-app && xcodegen
+```
 
-## 한계
-- 실험실 데이터(건강한 성인 31명, 불 끈 시각 고정)로만 검증. 실제 워치·집 환경 미검증
-- 움직임 수치는 논문 계산법의 근사
-- 깬 시간을 빼고 세는 모드는 오차가 커서(약 45분) 미채택
+팀, 번들 ID, App Group을 내 계정에 맞추는 방법은 [watch-app/README.md](watch-app/README.md)의 "Xcode 에서 열기"를 참고하세요.
 
-## 미리보기
-preview/index.html + preview/demo.json (artifact 로 게시)
+## 문서
 
-## 워치 앱 초안 (2026-12-14)
-watch-app/README.md 참고: 애플 제약 확인 결과, 바뀐 설계(30분 알람 창), 움직임 전용 재학습 모델, Swift 코드.
+연구 기록, 모델, 워치 앱 구조와 검증 범위는 [프로젝트 개요](docs/overview.md)에 정리돼 있어요.
 
-## GitHub 소스 구성
+## 버그 제보
 
-watchOS 앱, 핵심 Swift 패키지, 합성 테스트 예제, 모델 계수, 데이터 처리 스크립트를 포함합니다. 참가자별 수면 데이터와 이를 담은 미리보기용 JSON, 일부 상세 평가 파일은 포함하지 않았습니다. 웹 미리보기의 JSON은 별도로 생성해야 합니다.
+문제를 발견하면 [GitHub 이슈](https://github.com/MIINGIJANG/Z-plus/issues)로 알려주세요. 어떤 단계에서 무엇을 했는지와 Xcode, watchOS 버전을 함께 적어주시면 빨리 고칠 수 있어요.
 
-실측 테스트 픽스처가 없는 경우 `watch-app/SleepOnsetCore`에서 `swift test --skip ReferenceTests.testRealSubjectsMatchPython`으로 나머지 테스트를 실행할 수 있습니다. 실측 비교에는 위 데이터 출처와 `watch-app/tools`의 생성 절차를 참고하세요.
+## 데이터 수집, 사용, 보관
+
+Z+는 사용자의 정보를 서버로 모으지 않아요.
+
+### 데이터를 쓰는 방식
+
+로그인도, 서버도 없어요. 밤새 손목 움직임(가속도)을 워치 안에서 기록해 잠든 시점을 계산하고, 건강 앱의 수면 기록은 아침에 감지 결과와 비교할 때만 읽어요. 기록은 앱과 컴플리케이션이 함께 쓰는 기기 안 저장소에만 남아요.
+
+### 개인정보 보호
+
+움직임 기록과 건강 앱 데이터는 기기 밖으로 나가지 않아요. 모션 접근과 건강 앱 읽기 권한은 사용자가 허용했을 때만 쓰고, 앱을 지우면 기록도 함께 지워져요.
+
+## 소개
+
+잠든 시점을 감지한 순간부터 목표 수면시간이 지나면 울리는 애플워치 알람. Python(연구)과 Swift(SwiftUI, watchOS)로 만들었어요.
+
+- 문서: [프로젝트 개요](docs/overview.md)
+- 개발: 장민기 (mingijang@yu.ac.kr)
