@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잠든 뒤 알람 미리보기</title>
+<meta name="claude:search" content="애플워치 수면 알람 앱 초안의 미리보기. 시작할 때 30분 알람 창을 잡아 두고, 손목 움직임으로 잠든 시각을 찾아 그 시각에서 목표 수면시간이 지나면 창 안에서 울리는 방식을 공개 수면 데이터 31명의 밤으로 재생한다. 설정·밤·아침 워치 화면 3개와 밤 타임라인, 31밤 결과 막대가 있는 어두운 밤하늘 색 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14121a;--band:#1c1924;--ink:#f1eef6;--dim:#b4adc2;--line:#3a3446;--moon:#9fc2ff;--rem:#c7a6ff;--hr:#ff8fa3;--alarm:#ffb35c;--wake:#6b6378}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 10px;font-weight:700;max-width:22ch}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;margin:0 0 14px}
+p{margin:0 0 12px;max-width:68ch}
+.sub{color:var(--dim)}
+.note{font-size:13px;color:var(--dim)}
+/* 워치 3개 */
+.watches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,36px);margin:28px 0 8px;align-items:end}
+@media(max-width:640px){.watches{grid-template-columns:repeat(3,minmax(150px,1fr));overflow-x:auto;padding-bottom:8px}}
+.wbox{text-align:center}
+.wbox h3{margin:10px 0 0;font-size:15px;color:var(--dim);font-weight:600}
+.wbox.on h3{color:var(--ink)}
+.watch{position:relative;width:min(250px,100%);margin:0 auto;aspect-ratio:300/370;transition:transform .3s,opacity .3s;opacity:.6}
+.wbox.on .watch{opacity:1;transform:translateY(-6px)}
+.case{position:absolute;inset:0;border-radius:30% / 25%;background:linear-gradient(150deg,#5a5563,#2a2730);box-shadow:0 26px 50px #0009,inset 0 2px 0 #fff3}
+.crown{position:absolute;right:-8px;top:26%;width:12px;height:44px;border-radius:5px;background:linear-gradient(90deg,#6a6573,#3a3640)}
+.screen{position:absolute;inset:7%;border-radius:26% / 21%;background:#000;padding:15% 11% 10%;display:flex;flex-direction:column;gap:4px;overflow:hidden;text-align:left;font-size:clamp(11px,2.6vw,14px);line-height:1.3}
+.st{display:flex;justify-content:space-between;color:var(--moon);font-weight:600;font-size:1.05em}
+.st span:last-child{color:#9a93a6;font-weight:400}
+.kv{display:flex;justify-content:space-between;gap:6px}
+.kv span{color:#9a93a6}
+.kv b{font-variant-numeric:tabular-nums;font-weight:600}
+.big{font-size:2.1em;font-weight:700;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums}
+.mute{color:#9a93a6}
+.wbtn{margin-top:auto;border-radius:999px;background:#2a2730;color:var(--ink);text-align:center;padding:.45em;font-weight:600;border:0;font:inherit;font-weight:600;cursor:pointer}
+.wbtn.pri{background:var(--moon);color:#0d1322}
+.wbtn.red{color:#ff6b6b}
+.wbtn.al{background:var(--alarm);color:#2b1a05}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.stepper button{width:2em;height:2em;border-radius:50%;border:0;background:#2a2730;color:var(--ink);font:inherit;font-size:1.2em;cursor:pointer}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:4px;background:#1b1a20;border-radius:10px;padding:.35em .5em;cursor:pointer;border:0;color:var(--ink);font:inherit;width:100%}
+.tg i{width:2.1em;height:1.2em;border-radius:1em;background:#3a3640;position:relative;flex:none}
+.tg i::after{content:"";position:absolute;top:.12em;left:.12em;width:.96em;height:.96em;border-radius:50%;background:#fff;transition:left .2s}
+.tg.yes i{background:#34c759}.tg.yes i::after{left:1.02em}
+.watch.ringing .screen{background:#2b1a05}
+.watch.ringing .st{color:var(--alarm)}
+@keyframes buzz{0%,100%{transform:translate(0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.watch.ringing{animation:buzz .18s linear infinite}
+/* 컨트롤 */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:26px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--band);color:var(--ink);padding:0 16px;cursor:pointer}
+button.on{background:var(--moon);color:#10131c;border-color:var(--moon);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--moon);height:44px;margin:6px 0 0}
+.log{background:var(--band);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
+.log b{color:var(--moon)}
+.log.al b{color:var(--alarm)}
+/* 차트 */
+.charts{display:grid;gap:22px;margin-top:22px}
+.charts h3{margin:0 0 6px;font-size:16px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:13px "IBM Plex Sans KR",system-ui,sans-serif;fill:var(--dim)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--dim);margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* 31밤 */
+.acc{background:var(--band)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:18px 0 24px}
+.fig b{display:block;font-size:clamp(32px,4.6vw,46px);line-height:1.05;color:var(--moon)}
+.fig span{font-size:14px;color:var(--dim)}
+.diffs{display:grid;gap:4px}
+.dr{display:grid;grid-template-columns:4.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+.dr .t{position:relative;height:12px}
+.dr .t::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--line)}
+.dr .t i{position:absolute;top:0;height:100%;border-radius:3px;background:var(--moon)}
+.dr .t i.c{background:var(--alarm)}
+.dr .t i.l{background:var(--hr)}
+.dr .t i.f{background:var(--wake)}
+.dr.sel{color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>시작할 때 30분 알람 창을 잡고, 그 안에서 잠든 시각 + N시간에 울려요</h1>
+<p class="sub">워치 앱 초안 그대로의 흐름을 공개 수면 데이터(실제 사람 31명의 하룻밤)로 재생해요. 애플워치는 밤중에 알람을 다시 예약할 수 없어서, 평소 잠드는 데 걸리는 시간(기본 22분)으로 창 위치를 미리 정해 둡니다.</p>
+
+<p class="sub"><label>최대 기상 시각 <input id="limit" type="time" value="08:00"></label> · <label><input type="checkbox" id="missing"> 센서 기록 누락 가정</label></p>
+<div class="watches">
+ <div class="wbox" id="b0"><div class="watch"><div class="case"></div><div class="crown"></div><div class="screen" id="s0"></div></div><h3>설정</h3></div>
+ <div class="wbox" id="b1"><div class="watch" id="w1"><div class="case"></div><div class="crown"></div><div class="screen" id="s1"></div></div><h3>밤</h3></div>
+ <div class="wbox" id="b2"><div class="watch"><div class="case"></div><div class="crown"></div><div class="screen" id="s2"></div></div><h3>아침</h3></div>
+</div>
+
+<div class="ctl">
+ <label>재생할 밤<select id="night"></select></label>
+ <label>누운 시각<select id="bed"></select></label>
+ <button id="play" class="on">재생</button>
+ <button id="next">다음 순간으로</button>
+ <button id="speed">속도 ×1</button>
+</div>
+<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="재생 위치">
+<div class="log" id="log"><b>준비</b> · 데이터를 불러오는 중이에요.</div>
+
+<div class="charts">
+ <div><h3 id="h-zoom">처음 90분: 15분마다 확인해서 잠든 시각을 찾는 구간</h3><svg id="zoom" height="230" role="img" aria-label="처음 90분 확대 그래프"></svg></div>
+ <div><h3>밤 전체: 알람 창과 울린 시각</h3><svg id="full" height="230" role="img" aria-label="밤 전체 그래프"></svg>
+ <div class="key"><span><i style="background:var(--moon)"></i>얕은·깊은 잠</span><span><i style="background:var(--rem)"></i>렘수면</span><span><i style="background:var(--wake)"></i>깸</span><span><i style="background:#8a82a0"></i>손목 움직임</span><span><i style="background:var(--alarm);opacity:.5"></i>30분 알람 창</span><span><i style="background:var(--hr)"></i>최대 기상 시각</span></div>
+ <p class="note" style="margin-top:6px">맨 위 띠는 수면검사(뇌파)로 잰 정답이에요. 워치는 이걸 모르고 움직임만 봐요. 데이터에는 실제 시각이 없어서 누운 시각을 골라 붙였어요. 수면검사가 약 8시간이라 그 뒤는 비어 있어요.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<section class="band acc">
+<div class="wrap">
+<h2 id="accH">31밤을 이 설정으로 돌리면</h2>
+<p class="sub">막대는 “실제 잠든 시각 + 목표 시간”보다 알람이 얼마나 일찍(왼쪽)·늦게(오른쪽) 울렸는지예요. 각 사람은 나머지 30명으로 학습한 모델로 판단했어요.</p>
+<div class="figs" id="figs"></div>
+<div class="diffs" id="diffs"></div>
+<div class="key" style="margin-top:10px"><span><i style="background:var(--moon)"></i>잠든 시각 + N에 울림</span><span><i style="background:var(--alarm)"></i>창 끝·시작에 걸려 당겨지거나 밀림</span><span><i style="background:var(--hr)"></i>기상 한도에 맞춰 조정</span></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+ <div>
+  <h2>왜 이런 구조인가</h2>
+  <ul>
+   <li>스마트 알람은 앱이 화면에 떠 있을 때만 예약·취소할 수 있고, 한 번에 하나, 시작 뒤 30분만 돌아요. 그래서 “시작” 누를 때 창을 미리 잡아요.</li>
+   <li>창은 시작 + N + 7분부터 30분이에요(예상 잠드는 시간 22분 − 15분). 지난 14밤 기록이 쌓이면 그 중앙값으로 바뀌어요.</li>
+   <li>밤중에는 백그라운드 새로고침(최대 약 15분마다)으로 움직임 기록을 읽어 잠든 시각을 찾고, 창이 열리면 그 시각 + N에 울려요.</li>
+   <li>창보다 일찍 잠들면 창 시작에 조금 늦게, 늦게 잠들면 창 끝에 조금 일찍 울려요. 기상 한도를 설정하면 그 시각에 맞춰 구간을 앞당겨요.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>아직 실제 워치에서 확인 못 한 것</h2>
+  <ul>
+   <li>Swift 코드 빌드와 테스트 (판단 로직은 파이썬판으로 31명 모두 같은 결과 확인)</li>
+   <li>밤새 백그라운드 새로고침이 실제로 몇 번 오는지 (위 재생은 15분마다로 가정)</li>
+   <li>움직임 기록이 최대 3분 늦게 읽히는 것 (재생에 반영함)</li>
+   <li>실제 착용 정확도: 실험실 31명 기준 평균 9.5분 오차, 20분 이내 97%</li>
+  </ul>
+  <p class="note" style="margin-top:12px">데이터: Walch 외(2019), PhysioNet Sleep-Accel. 모델은 움직임만 쓰는 로지스틱 회귀, 감지 규칙은 시작 5분 뒤부터 잠 확률 0.5 이상 3분 연속.</p>
+ </div>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const REASON={onTarget:'잠든 시각 + 목표 시간에 울렸어요',clampedToWindowStart:'평소보다 빨리 잠들어서 조금 늦게 울렸어요',clampedToWindowEnd:'평소보다 늦게 잠들어서 조금 일찍 울렸어요',latestWake:'기상 한도를 지키도록 앞당겼어요',noOnsetFallback:'잠든 시점을 못 찾아 시작 시각 기준으로 울렸어요'};
+const LAT=22, WIN=30, LAG=3;
+let missing=false;
+let nights=[], cur=0, bed=23*60+30, N=7, useLatest=true, latestClock=8*60;
+let t=-1, playing=false, speed=1, raf=0, last=0, started=false;
+
+const clock=m=>{const x=((Math.round(bed+m)%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
+const hrs=h=>h%1?`${Math.floor(h)}시간 30분`:`${h}시간`;
+
+function plan(){
+  let ws=N*60+Math.max(0,LAT-WIN/2), L=null;
+  if(useLatest){L=((latestClock-bed)%1440+1440)%1440||1440; if(ws+WIN>L) ws=L-WIN}
+  ws=Math.max(ws,1);
+  return {ws,we:ws+WIN,L};
+}
+function decide(p,onset){
+  let target=(onset??0)+N*60, ring=target, reason=onset==null?'noOnsetFallback':'onTarget';
+  if(ring<p.ws){ring=p.ws;if(onset!=null)reason='clampedToWindowStart'}
+  if(ring>p.we-1){ring=p.we-1;reason=p.we===p.L?'latestWake':'clampedToWindowEnd'}
+  if(p.L!=null&&ring>p.L){ring=p.L;reason='latestWake'}
+  return {ring,target,reason};
+}
+// 한 밤의 흐름: 15분 확인, 잠든 시각을 알게 되는 순간, 창 시작 시 최종 판단, 울림
+function sim(n){
+  if(missing)n={...n,conf:null,det:null};
+  const p=plan(), onset=n.det==null?null:n.det/2, confEnd=n.conf==null?null:(n.conf+1)/2;
+  const checks=[];for(let c=15;c<p.ws;c+=15)checks.push(c);
+  let known=null;
+  if(confEnd!=null){
+    const c=checks.find(c=>c-LAG>=confEnd); if(c!=null) known=c;
+  }
+  if(known==null&&confEnd!=null&&p.ws-LAG>=confEnd) known=p.ws;
+  if(known!=null) while(checks.length && checks[checks.length-1]>known) checks.pop();
+  const dec=decide(p,known==null?null:onset), ring=dec.ring;
+  const end=Math.max(n.st.length/2,ring+20);
+  return {p,onset,confEnd,checks,known,ring,dec,end,trueOn:n.true/2};
+}
+let S=null;
+
+function screens(){
+  const n=nights[cur], s=S;
+  const phase=t<0?0:(t<s.ring+1?1:2);
+  [0,1,2].forEach(i=>$('b'+i).classList.toggle('on',i===phase));
+  // 설정
+  $('s0').innerHTML=`<div class="st"><span>수면 알람</span><span>${t<0?'':clock(0)}</span></div>
+   <div class="mute" style="text-align:center">잠든 뒤</div>
+   <div class="stepper"><button id="minus" aria-label="30분 줄이기">−</button><div class="big" style="font-size:1.5em">${hrs(N)}</div><button id="plus" aria-label="30분 늘리기">+</button></div>
+   <button class="tg ${useLatest?'yes':''}" id="tgl"><span>최대 기상 시각</span><i></i></button>
+   ${useLatest?`<div class="kv"><span>기상 한도</span><b>${pad(latestClock/60|0)}:${pad(latestClock%60)}</b></div>`:''}
+   <button class="wbtn pri" id="startBtn">시작</button>`;
+  // 밤
+  const w1=$('w1'); const ringing=t>=s.ring&&t<s.ring+1;
+  w1.classList.toggle('ringing',ringing);
+  if(t<0){$('s1').innerHTML=`<div class="st"><span>기록 중</span><span></span></div><div class="mute">시작을 누르면 여기로 넘어와요</div>`}
+  else{
+    const knows=s.known!=null&&t>=s.known;
+    const nChecks=s.checks.filter(c=>c<=t).length;
+    const lastC=s.checks.filter(c=>c<=t).pop();
+    const inWin=t>=s.p.ws;
+    let rows=`<div class="kv"><span>시작</span><b>${clock(0)}</b></div>`;
+    rows+=knows?`<div class="kv"><span>잠든 시각</span><b>${clock(s.onset)}</b></div>`:`<div class="mute">잠든 시점 확인 중</div>`;
+    rows+=inWin||knows?`<div class="kv"><span>알람</span><b>${clock(decide(s.p,knows?s.onset:null).ring)}</b></div>`:`<div style="font-size:.9em">알람 창 ${clock(s.p.ws)}~${clock(s.p.we)}</div>`;
+    if(lastC!=null)rows+=`<div class="mute" style="font-size:.85em">마지막 확인 ${clock(lastC)} · ${nChecks}회</div>`;
+    $('s1').innerHTML=ringing?`<div class="st"><span>알람</span><span>${clock(t)}</span></div><div class="big">${clock(s.ring)}</div><div style="text-align:center">일어날 시간이에요</div><button class="wbtn al">알람 끄기</button>`
+      :`<div class="st"><span>${knows?'잠듦':'기록 중'}</span><span>${clock(Math.min(t,s.end))}</span></div>${rows}<button class="wbtn red">취소</button>`;
+  }
+  // 아침
+  if(phase<2){$('s2').innerHTML=`<div class="st"><span>지난밤</span><span></span></div><div class="mute">알람이 울린 뒤에 보여요</div>`}
+  else{
+    const slept=Math.round(s.ring-s.trueOn), diff=Math.round(s.ring-(s.trueOn+N*60));
+    $('s2').innerHTML=`<div class="st"><span>지난밤</span><span>${clock(s.ring)}</span></div>
+     <div style="font-weight:600">${s.known!=null?'잠든 시각 '+clock(s.onset):'잠든 시점을 못 찾았어요'}</div>
+     <div style="font-size:.9em">알람 ${clock(s.ring)}</div>
+     <div class="mute" style="font-size:.85em">${REASON[s.dec.reason]}</div>
+     <div class="kv" style="font-size:.85em"><span>수면검사 정답</span><b>${clock(s.trueOn)}</b></div>
+     <div class="mute" style="font-size:.85em">목표보다 ${Math.abs(diff)}분 ${diff>=0?'늦게':'일찍'}</div>
+     <button class="wbtn pri">확인</button>`;
+  }
+  const stop=$('s1').querySelector('button');
+  if(stop)stop.onclick=()=>{if(ringing){playing=false;t=S.ring+1;$('play').textContent='재생';render()}else reset()};
+  const done=$('s2').querySelector('button');if(done)done.onclick=reset;
+  $('minus').onclick=()=>{N=Math.max(1,N-0.5);reset()};
+  $('plus').onclick=()=>{N=Math.min(11,N+0.5);reset()};
+  $('tgl').onclick=()=>{useLatest=!useLatest;reset()};
+  $('startBtn').onclick=()=>{t=0;playing=true;started=true;loopStart()};
+}
+
+function logLine(){
+  const s=S, L=$('log'); let h='',b='',al=false;
+  if(t<0){h='설정';b=`목표 ${hrs(N)}, 누운 시각 ${clock(0)}. 시작하면 알람 창이 ${clock(s.p.ws)}~${clock(s.p.we)}로 예약돼요.`}
+  else if(t>=s.ring){al=true;h='울림';b=`${clock(s.ring)}에 울렸어요. ${REASON[s.dec.reason]}. 실제 잠든 시각(${clock(s.trueOn)}) + ${hrs(N)} = ${clock(s.trueOn+N*60)}.`}
+  else if(t>=s.p.ws){al=true;h='알람 창';b=`스마트 알람 세션이 열렸어요. 예정된 ${clock(s.ring)}에 울려요.`}
+  else if(s.known!=null&&t>=s.known){h='잠듦';b=`${clock(s.known)} 확인에서 잠든 시각 ${clock(s.onset)}을 찾았어요 (수면검사 정답 ${clock(s.trueOn)}, 차이 ${Math.abs(Math.round(s.onset-s.trueOn))}분). 이제 창이 열리길 기다려요.`}
+  else{const nx=s.checks.find(c=>c>t);h='기록 중';b=`손목 움직임을 백그라운드로 기록하고 있어요.${nx?` 다음 확인 ${clock(nx)}.`:''}`}
+  L.className='log'+(al?' al':'');L.innerHTML=`<b>${h}</b> · ${b}`;
+}
+
+function draw(svg,a,z){
+  const W=svg.clientWidth||600, H=230, n=nights[cur], s=S;
+  const x=m=>((m-a)/(z-a))*W, ep=n.st.length;
+  const y0=4,y1=20,mt=30,mb=118,pt=128,pb=176,ct=190;
+  const i0=Math.max(0,Math.floor(a*2)), i1=Math.min(ep,Math.ceil(z*2));
+  const bw=Math.max(.6,W/((z-a)*2));
+  let o='';
+  // 창
+  o+=`<rect x="${x(s.p.ws)}" y="0" width="${Math.max(0,x(s.p.we)-x(s.p.ws))}" height="${ct+6}" fill="var(--alarm)" opacity=".16"/>`;
+  // 정답 띠
+  const col={W:'var(--wake)',N:'var(--moon)',R:'var(--rem)'};
+  let runS=i0,runC=n.st[i0];
+  for(let i=i0+1;i<=i1;i++){const c=n.st[i];if(c!==runC||i===i1){if(col[runC])o+=`<rect x="${x(runS/2)}" y="${y0}" width="${Math.max(.5,x(i/2)-x(runS/2))}" height="${y1-y0}" fill="${col[runC]}"/>`;runS=i;runC=c}}
+  // 움직임
+  for(let i=i0;i<i1;i++){const v=Math.min(1,n.la[i]/3);if(v>0.01)o+=`<rect x="${x(i/2)}" y="${mb-v*(mb-mt)}" width="${bw}" height="${v*(mb-mt)}" fill="#8a82a0"/>`}
+  // 잠 확률
+  let d='';for(let i=i0;i<i1;i++)d+=(i===i0?'M':'L')+x(i/2+.25).toFixed(1)+','+(pb-n.p[i]*(pb-pt)).toFixed(1);
+  o+=`<line x1="0" x2="${W}" y1="${(pt+pb)/2}" y2="${(pt+pb)/2}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+  o+=`<path d="${d}" fill="none" stroke="var(--moon)" stroke-width="1.6"/>`;
+  o+=`<text x="4" y="${mt+12}">움직임</text><text x="4" y="${pt+12}">잠 확률</text>`;
+  // 기록 끝
+  if(ep/2<z)o+=`<rect x="${x(ep/2)}" y="${mt}" width="${W-x(ep/2)}" height="${pb-mt}" fill="#000" opacity=".25"/><text x="${x(ep/2)+6}" y="${mt+30}">수면검사 끝</text>`;
+  // 확인 틱
+  s.checks.filter(c=>c>=a&&c<=z).forEach(c=>{const k=s.known===c;o+=`<circle cx="${x(c)}" cy="${ct}" r="${k?6:4}" fill="${k?'var(--moon)':c<=t?'var(--dim)':'var(--line)'}"/>`});
+  // 표시선
+  const mk=(m,c,lab,yy,dash)=>{if(m==null||m<a||m>z)return;o+=`<line x1="${x(m)}" x2="${x(m)}" y1="0" y2="${ct+6}" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="4 3"':''}/>`;const right=x(m)>W-130;o+=`<text x="${x(m)+(right?-6:6)}" y="${yy}" text-anchor="${right?'end':'start'}" style="fill:${c}">${lab}</text>`};
+  mk(s.trueOn,'#ffffff','정답 '+clock(s.trueOn),mt+16,true);
+  if(s.onset!=null)mk(s.onset,'var(--moon)','감지 '+clock(s.onset),mt+34,false);
+  mk(s.ring,'var(--alarm)','알람 '+clock(s.ring),mt+16,false);
+  if(s.p.L!=null)mk(s.p.L,'var(--hr)','최대 '+clock(s.p.L),mt+52,false);
+  if(s.p.ws>=a&&s.p.ws<=z&&s.ring>z){}
+  // 재생 위치
+  if(t>=0&&t>=a&&t<=z)o+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${ct+8}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
+  // 축
+  const step=(z-a)>200?60:15;
+  for(let m=Math.ceil(a/step)*step;m<=z;m+=step){const xx=x(m);if(xx<20||xx>W-20)continue;o+=`<text x="${xx}" y="${H-4}" text-anchor="middle">${clock(m)}</text>`}
+  svg.innerHTML=o;
+}
+function drawAll(){
+  const zEnd=Math.max(90,(S.known??0)+15);
+  $('h-zoom').textContent=`처음 ${zEnd}분: 15분마다 확인해서 잠든 시각을 찾는 구간`;
+  draw($('zoom'),0,zEnd);draw($('full'),0,S.end);
+}
+const roZ=new ResizeObserver(()=>S&&drawAll());
+
+function summary(){
+  const rs=nights.map((n,i)=>{const s=sim(n);return {i,diff:s.ring-(s.trueOn+N*60),r:s.dec.reason,lat:Math.round(s.trueOn)}});
+  const abs=rs.map(r=>Math.abs(r.diff));
+  const w10=abs.filter(v=>v<=10).length, w20=abs.filter(v=>v<=20).length;
+  const on=rs.filter(r=>r.r==='onTarget').length;
+  const mean=abs.reduce((a,b)=>a+b,0)/abs.length;
+  $('accH').textContent=`31밤 중 ${w20}밤은 목표와 20분 안으로 울려요`;
+  $('figs').innerHTML=[[`${mean.toFixed(1)}분`,'실제 잠든 시각 + N과의 평균 차이'],[`${w10} / 31`,'10분 안으로 울린 밤'],[`${on} / 31`,'창 안에서 잠든 시각 + N에 정확히 울린 밤'],[hrs(N),'지금 설정한 목표 수면시간']].map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+  const M=Math.max(30,...abs);
+  $('diffs').innerHTML=rs.sort((a,b)=>a.diff-b.diff).map(r=>{const w=Math.abs(r.diff)/M*50,l=r.diff<0?50-w:50;const c=r.r==='onTarget'?'':r.r==='latestWake'?'l':r.r==='noOnsetFallback'?'f':'c';return `<div class="dr ${r.i===cur?'sel':''}"><span>밤 ${r.i+1}</span><div class="t"><i class="${c}" style="left:${l}%;width:${Math.max(.6,w)}%"></i></div><span>${r.diff>=0?'+':'−'}${Math.abs(Math.round(r.diff))}분</span></div>`}).join('');
+}
+
+function render(){screens();logLine();drawAll();$('scrub').value=t<0?0:Math.round(t/S.end*1000)}
+function reset(){S=sim(nights[cur]);t=-1;playing=false;started=false;$('play').textContent='재생';summary();render()}
+function loopStart(){cancelAnimationFrame(raf);last=performance.now();$('play').textContent='멈춤';raf=requestAnimationFrame(loop)}
+function loop(now){
+  if(!playing)return;
+  const dt=(now-last)/1000;last=now;
+  // 창 근처와 처음 구간은 천천히, 긴 밤중은 빠르게
+  const slow=t<(S.known??90)+5||(t>S.p.ws-5&&t<S.ring+2);
+  t+=dt*speed*(slow?3:30);
+  if(t>=S.ring+1&&t<S.ring+1+dt*speed*30){}
+  if(t>=S.end){t=S.end;playing=false;$('play').textContent='처음부터'}
+  render();
+  if(playing)raf=requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{if(t>=S.end){t=0}if(t<0)t=0;playing=!playing;if(playing)loopStart();else $('play').textContent='재생'};
+$('speed').onclick=()=>{speed=speed===1?3:speed===3?0.5:1;$('speed').textContent='속도 ×'+speed};
+$('next').onclick=()=>{
+  const ev=[0,...S.checks,S.known,S.p.ws,S.ring,S.ring+1].filter(v=>v!=null).sort((a,b)=>a-b);
+  const nx=ev.find(v=>v>t+0.01);t=nx??S.end;playing=false;$('play').textContent='재생';render();
+};
+$('scrub').oninput=e=>{t=e.target.value/1000*S.end;playing=false;$('play').textContent='재생';render()};
+$('night').onchange=e=>{cur=+e.target.value;reset()};
+$('limit').onchange=e=>{if(!e.target.value)return;const [h,m]=e.target.value.split(':').map(Number);latestClock=h*60+m;useLatest=true;reset()};
+$('missing').onchange=e=>{missing=e.target.checked;reset()};
+$('bed').onchange=e=>{bed=+e.target.value;reset()};
+for(let m=21*60+30;m<=25*60;m+=30){const o=document.createElement('option');o.value=m%1440;o.textContent=pad(Math.floor(m%1440/60))+':'+pad(m%60);if(m===23*60+30)o.selected=true;$('bed').appendChild(o)}
+roZ.observe($('zoom'));
+
+fetch('nights.json').then(r=>r.json()).then(d=>{
+  nights=d;
+  d.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`밤 ${i+1} · ${Math.round(n.true/2)}분 만에 잠듦`;$('night').appendChild(o)});
+  cur=d.findIndex(n=>n.true>=36&&n.true<=60&&Math.abs(n.det-n.true)<=4);if(cur<0)cur=0;
+  $('night').value=cur;reset();
+}).catch(()=>{$('log').innerHTML='<b>오류</b> · 밤 데이터를 불러오지 못했어요.'});
+}
+</script>
+</body>
+</html>

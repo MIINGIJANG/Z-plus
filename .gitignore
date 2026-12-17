@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+DerivedData/
+__pycache__/
+xcuserdata/
+*.xcuserstate
+real_epochs.json
+preview/demo.json
+preview-v2/nights.json

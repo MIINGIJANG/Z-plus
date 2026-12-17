@@ -1,0 +1,46 @@
+# 잠든 뒤 N시간 알람 (애플워치 앱 프로토타입)
+
+정해진 시각이 아니라, 워치가 잠든 시점을 감지한 순간부터 목표 수면시간 N시간이 지나면 울리는 알람.
+
+## 출처
+- Walch 외 2019, SLEEP: https://pmc.ncbi.nlm.nih.gov/articles/PMC6930135
+- 데이터 Sleep-Accel (PhysioNet, ODC-By 1.0): https://physionet.org/content/sleep-accel/1.0.0/ (AWS 공개 미러 physionet-open 에서 받음)
+- 논문 코드: https://github.com/ojwalch/sleep_classifiers
+
+## 실행
+```
+python3 -I src/preprocess.py <sleep-accel 폴더> <epoch 폴더>
+python3 -I src/model.py <epoch 폴더> <결과 폴더>
+```
+필요: numpy, scipy, scikit-learn. 원본 데이터(2.2GB)는 여기 저장하지 않음.
+
+## 로직 (실시간, 지난 데이터만 사용)
+1. 30초마다 특징 6개: 최근 5·15분 움직임, 최근 10분 최대 움직임, 10분 정지 비율, 심박의 1시간 기준선 대비 하강, 10분 심박 흔들림
+2. 로지스틱 회귀로 p(잠). 계수는 results/model.json (워치에 그대로 이식 가능)
+3. p >= 0.5 가 6 epoch(3분) 연속이면 그 첫 epoch 을 잠든 시각으로 (소급)
+4. 알람 = 잠든 시각 + N시간
+
+## 결과 (31명, 피험자 단위 교차검증, 감지 규칙도 훈련 피험자로만 고름)
+- 잠든 시점(첫 수면 epoch) 오차: 평균 9.4분, 중앙 8분, 10분 이내 68%, 20분 이내 97%(30/31), 최대 37.5분
+- 감지 확정 지연: 중앙 3분
+- 30초 단위 잠/깸 AUC 0.78 (논문 0.82~0.88, 논문은 앞뒤 데이터를 모두 봄)
+- 손목 정지 규칙(움직임만): 평균 8.3분이지만 약 6분 일찍 판단, 20분 이내 87%
+- 6시간 알람이면 실제 잠은 평균 345분(밤중 깸 포함)
+- 자세한 수치: results/results.json
+
+## 한계
+- 실험실 데이터(건강한 성인 31명, 불 끈 시각 고정)로만 검증. 실제 워치·집 환경 미검증
+- 움직임 수치는 논문 계산법의 근사
+- 깬 시간을 빼고 세는 모드는 오차가 커서(약 45분) 미채택
+
+## 미리보기
+preview/index.html + preview/demo.json (artifact 로 게시)
+
+## 워치 앱 초안 (2026-12-14)
+watch-app/README.md 참고: 애플 제약 확인 결과, 바뀐 설계(30분 알람 창), 움직임 전용 재학습 모델, Swift 코드.
+
+## GitHub 소스 구성
+
+watchOS 앱, 핵심 Swift 패키지, 합성 테스트 예제, 모델 계수, 데이터 처리 스크립트를 포함합니다. 참가자별 수면 데이터와 이를 담은 미리보기용 JSON, 일부 상세 평가 파일은 포함하지 않았습니다. 웹 미리보기의 JSON은 별도로 생성해야 합니다.
+
+실측 테스트 픽스처가 없는 경우 `watch-app/SleepOnsetCore`에서 `swift test --skip ReferenceTests.testRealSubjectsMatchPython`으로 나머지 테스트를 실행할 수 있습니다. 실측 비교에는 위 데이터 출처와 `watch-app/tools`의 생성 절차를 참고하세요.
