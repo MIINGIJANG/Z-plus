@@ -1,0 +1,13 @@
+# 푸시·PR 마다 판단 로직(SleepOnsetCore) 단위 테스트 실행
+# 실측 데이터 비교 테스트(ReferenceTests)는 원본 데이터가 저장소에 없어 건너뜀
+name: 테스트
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --skip ReferenceTests.testRealSubjectsMatchPython
+        working-directory: watch-app/SleepOnsetCore
