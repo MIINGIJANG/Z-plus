@@ -61,4 +61,4 @@ Z+는 사용자의 정보를 서버로 모으지 않아요.
 잠든 시점을 감지한 순간부터 목표 수면시간이 지나면 울리는 애플워치 알람. Python(연구)과 Swift(SwiftUI, watchOS)로 만들었어요.
 
 - 문서: [프로젝트 개요](docs/overview.md)
-- 개발: 장민기 (mingijang@yu.ac.kr)
+- 개발: 장민기 (min030415y11@icloud.com)
