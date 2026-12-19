@@ -2,10 +2,10 @@
 
 연구 기록, 모델, 애플워치 앱 구조, 검증 범위를 정리한 문서예요. 처음 쓰는 방법은 [README](../README.md)를 보세요.
 
-| No <img width="10%"> | 22212058 <img width="10%"> |
+| 항목 | 내용 |
 | --- | --- |
 | Name | 장민기 |
-| E-mail | mingijang@yu.ac.kr |
+| E-mail | min030415y11@icloud.com |
 
 ---
 
