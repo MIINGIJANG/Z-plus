@@ -3,12 +3,16 @@ import WidgetKit
 
 final class AppDelegate: NSObject, WKApplicationDelegate {
 
+    func applicationDidFinishLaunching() {
+        MainActor.assumeIsolated { SleepHealthComparer.shared.observe() }
+    }
+
     /// 백그라운드 새로고침 등. 일이 끝나면 반드시 setTaskCompleted 를 불러야 한다.
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for task in backgroundTasks {
             if let refresh = task as? WKApplicationRefreshBackgroundTask {
                 Task { @MainActor in
-                    NightController.shared.handleRefresh()
+                    await NightController.shared.handleRefresh()
                     refresh.setTaskCompletedWithSnapshot(false)
                 }
             } else {

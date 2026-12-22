@@ -1,0 +1,496 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BA25649D0A8D82566D3ED61 /* LearningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB3C9965221D37E7726FC4D /* LearningView.swift */; };
+		2B6822CCF1003E56A3FD21F2 /* SleepAlarmComplication.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0D0B7B2ACE36F217F0F2DECC /* SleepAlarmComplication.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		41FD7DADD3BDB247E3E2F8E0 /* SleepAlarmComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB3112849C8F6AA07355EC8 /* SleepAlarmComplication.swift */; };
+		55607C2936506899F091483E /* MotionArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692EBB7E16155DA39859F234 /* MotionArchive.swift */; };
+		65C16983F564823FD0B6F9B1 /* MorningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6B11ED909E36B0C5B3A04D8 /* MorningView.swift */; };
+		6C663EA09306302FF7581110 /* NightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 764EA8D11E415045EF4FF602 /* NightController.swift */; };
+		72F2F5E7235CAFA95A79E16E /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5825A7136420714B8E42FD95 /* SetupView.swift */; };
+		7F4F6CE5C5FB9D589887087F /* SleepAlarmApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E461E7E3BA0750E4C2DB0F /* SleepAlarmApp.swift */; };
+		9481B49556FFBE568B22125F /* NightStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6E6DB22181CF831D7B5070E /* NightStore.swift */; };
+		AE904E31D0BDC56690DC634F /* SleepOnsetCore in Frameworks */ = {isa = PBXBuildFile; productRef = 63C154798978BF79FE2C689B /* SleepOnsetCore */; };
+		D38B5BA1439F1F5582620597 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C55216C0DABC6EE467FB5B /* AppDelegate.swift */; };
+		D9FC2E76680BB2AFAB8A238F /* NightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 764F68CA12A0666428AD1EE9 /* NightView.swift */; };
+		F0803E9B1A289900D64561B6 /* SleepHealthComparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7A1FC315BC877F72D61A76 /* SleepHealthComparer.swift */; };
+		F668C32ABA14FD8A9DD0338B /* SensorRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = C203603FCAC07D2217CFF6B3 /* SensorRecording.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		70B1F6C43075374E5FFCA621 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6ACCC556A51E3AC369E2964F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C2D48D55FF39C48E80724FF8;
+			remoteInfo = SleepAlarmComplication;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		99C666F7D161C21E3C836AA3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2B6822CCF1003E56A3FD21F2 /* SleepAlarmComplication.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0D0B7B2ACE36F217F0F2DECC /* SleepAlarmComplication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SleepAlarmComplication.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0F721AFBFADFDB6281A5B2A7 /* SleepAlarm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SleepAlarm.entitlements; sourceTree = "<group>"; };
+		5825A7136420714B8E42FD95 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		692EBB7E16155DA39859F234 /* MotionArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionArchive.swift; sourceTree = "<group>"; };
+		6CB3C9965221D37E7726FC4D /* LearningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningView.swift; sourceTree = "<group>"; };
+		6E7A1FC315BC877F72D61A76 /* SleepHealthComparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepHealthComparer.swift; sourceTree = "<group>"; };
+		764EA8D11E415045EF4FF602 /* NightController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightController.swift; sourceTree = "<group>"; };
+		764F68CA12A0666428AD1EE9 /* NightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightView.swift; sourceTree = "<group>"; };
+		77E461E7E3BA0750E4C2DB0F /* SleepAlarmApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepAlarmApp.swift; sourceTree = "<group>"; };
+		85C55216C0DABC6EE467FB5B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A10530BA316485ADE0A41DB6 /* SleepOnsetCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SleepOnsetCore; path = SleepOnsetCore; sourceTree = SOURCE_ROOT; };
+		A59B57E73442587FC7243E2B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A7F7F43BDDEEF76DFD94E3F1 /* SleepAlarm Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SleepAlarm Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD97621F12A0D9324695FD6C /* SleepAlarmComplication.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SleepAlarmComplication.entitlements; sourceTree = "<group>"; };
+		B6B11ED909E36B0C5B3A04D8 /* MorningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningView.swift; sourceTree = "<group>"; };
+		BDB3112849C8F6AA07355EC8 /* SleepAlarmComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepAlarmComplication.swift; sourceTree = "<group>"; };
+		C203603FCAC07D2217CFF6B3 /* SensorRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorRecording.swift; sourceTree = "<group>"; };
+		DE4AF799E0D5EBBC8C5758D0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E6E6DB22181CF831D7B5070E /* NightStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		70235F6D104BAEE901058E08 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE904E31D0BDC56690DC634F /* SleepOnsetCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		05E508FCC07C6A086E8BDAF9 /* SleepAlarm Watch App */ = {
+			isa = PBXGroup;
+			children = (
+				85C55216C0DABC6EE467FB5B /* AppDelegate.swift */,
+				DE4AF799E0D5EBBC8C5758D0 /* Info.plist */,
+				692EBB7E16155DA39859F234 /* MotionArchive.swift */,
+				764EA8D11E415045EF4FF602 /* NightController.swift */,
+				E6E6DB22181CF831D7B5070E /* NightStore.swift */,
+				C203603FCAC07D2217CFF6B3 /* SensorRecording.swift */,
+				0F721AFBFADFDB6281A5B2A7 /* SleepAlarm.entitlements */,
+				77E461E7E3BA0750E4C2DB0F /* SleepAlarmApp.swift */,
+				6E7A1FC315BC877F72D61A76 /* SleepHealthComparer.swift */,
+				21DCBC63F78C3A019755BEC3 /* Views */,
+			);
+			path = "SleepAlarm Watch App";
+			sourceTree = "<group>";
+		};
+		1C400E13E45DDA44C26E82FD /* SleepAlarmComplication */ = {
+			isa = PBXGroup;
+			children = (
+				A59B57E73442587FC7243E2B /* Info.plist */,
+				AD97621F12A0D9324695FD6C /* SleepAlarmComplication.entitlements */,
+				BDB3112849C8F6AA07355EC8 /* SleepAlarmComplication.swift */,
+			);
+			path = SleepAlarmComplication;
+			sourceTree = "<group>";
+		};
+		21DCBC63F78C3A019755BEC3 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6CB3C9965221D37E7726FC4D /* LearningView.swift */,
+				B6B11ED909E36B0C5B3A04D8 /* MorningView.swift */,
+				764F68CA12A0666428AD1EE9 /* NightView.swift */,
+				5825A7136420714B8E42FD95 /* SetupView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		42471EB385EC0AA46F9BB62F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A7F7F43BDDEEF76DFD94E3F1 /* SleepAlarm Watch App.app */,
+				0D0B7B2ACE36F217F0F2DECC /* SleepAlarmComplication.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		99ABCC1F678FA243421AB7F8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A10530BA316485ADE0A41DB6 /* SleepOnsetCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		FEC087B0053E2223A19D4F1D = {
+			isa = PBXGroup;
+			children = (
+				99ABCC1F678FA243421AB7F8 /* Packages */,
+				05E508FCC07C6A086E8BDAF9 /* SleepAlarm Watch App */,
+				1C400E13E45DDA44C26E82FD /* SleepAlarmComplication */,
+				42471EB385EC0AA46F9BB62F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		70175A9DA98385895E920B85 /* SleepAlarm Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D45A34CF1FB66DCF79815FB1 /* Build configuration list for PBXNativeTarget "SleepAlarm Watch App" */;
+			buildPhases = (
+				6322CC36F4019D0BA3D979B6 /* Sources */,
+				70235F6D104BAEE901058E08 /* Frameworks */,
+				99C666F7D161C21E3C836AA3 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D8B58EA3883AB12AB686383B /* PBXTargetDependency */,
+			);
+			name = "SleepAlarm Watch App";
+			packageProductDependencies = (
+				63C154798978BF79FE2C689B /* SleepOnsetCore */,
+			);
+			productName = "SleepAlarm Watch App";
+			productReference = A7F7F43BDDEEF76DFD94E3F1 /* SleepAlarm Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C2D48D55FF39C48E80724FF8 /* SleepAlarmComplication */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D455906DB004BB98FBDB2C95 /* Build configuration list for PBXNativeTarget "SleepAlarmComplication" */;
+			buildPhases = (
+				9F82686C57229CE8959AED55 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SleepAlarmComplication;
+			packageProductDependencies = (
+			);
+			productName = SleepAlarmComplication;
+			productReference = 0D0B7B2ACE36F217F0F2DECC /* SleepAlarmComplication.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6ACCC556A51E3AC369E2964F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					70175A9DA98385895E920B85 = {
+						DevelopmentTeam = "";
+					};
+					C2D48D55FF39C48E80724FF8 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 085F32CCAE75A450116D97EF /* Build configuration list for PBXProject "SleepAlarm" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = FEC087B0053E2223A19D4F1D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C470194C84DA76014A2E9FB5 /* XCLocalSwiftPackageReference "SleepOnsetCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 42471EB385EC0AA46F9BB62F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70175A9DA98385895E920B85 /* SleepAlarm Watch App */,
+				C2D48D55FF39C48E80724FF8 /* SleepAlarmComplication */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6322CC36F4019D0BA3D979B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D38B5BA1439F1F5582620597 /* AppDelegate.swift in Sources */,
+				0BA25649D0A8D82566D3ED61 /* LearningView.swift in Sources */,
+				65C16983F564823FD0B6F9B1 /* MorningView.swift in Sources */,
+				55607C2936506899F091483E /* MotionArchive.swift in Sources */,
+				6C663EA09306302FF7581110 /* NightController.swift in Sources */,
+				9481B49556FFBE568B22125F /* NightStore.swift in Sources */,
+				D9FC2E76680BB2AFAB8A238F /* NightView.swift in Sources */,
+				F668C32ABA14FD8A9DD0338B /* SensorRecording.swift in Sources */,
+				72F2F5E7235CAFA95A79E16E /* SetupView.swift in Sources */,
+				7F4F6CE5C5FB9D589887087F /* SleepAlarmApp.swift in Sources */,
+				F0803E9B1A289900D64561B6 /* SleepHealthComparer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F82686C57229CE8959AED55 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41FD7DADD3BDB247E3E2F8E0 /* SleepAlarmComplication.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D8B58EA3883AB12AB686383B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C2D48D55FF39C48E80724FF8 /* SleepAlarmComplication */;
+			targetProxy = 70B1F6C43075374E5FFCA621 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		143C08AB392E1DBD361C801A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		3EF6E60207C24571BAE2B777 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SleepAlarmComplication/SleepAlarmComplication.entitlements;
+				INFOPLIST_FILE = SleepAlarmComplication/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.sleepalarm.watchapp.complication;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		435157B590412D99DF661BA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		5462147BA1D204F1187123AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SleepAlarmComplication/SleepAlarmComplication.entitlements;
+				INFOPLIST_FILE = SleepAlarmComplication/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.sleepalarm.watchapp.complication;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		9CF2FB67BD9CB3707197260E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SleepAlarm Watch App/SleepAlarm.entitlements";
+				INFOPLIST_FILE = "SleepAlarm Watch App/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.sleepalarm.watchapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		AA1FC78D8B818F25142E5A8A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SleepAlarm Watch App/SleepAlarm.entitlements";
+				INFOPLIST_FILE = "SleepAlarm Watch App/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.sleepalarm.watchapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		085F32CCAE75A450116D97EF /* Build configuration list for PBXProject "SleepAlarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				143C08AB392E1DBD361C801A /* Debug */,
+				435157B590412D99DF661BA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D455906DB004BB98FBDB2C95 /* Build configuration list for PBXNativeTarget "SleepAlarmComplication" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3EF6E60207C24571BAE2B777 /* Debug */,
+				5462147BA1D204F1187123AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D45A34CF1FB66DCF79815FB1 /* Build configuration list for PBXNativeTarget "SleepAlarm Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9CF2FB67BD9CB3707197260E /* Debug */,
+				AA1FC78D8B818F25142E5A8A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C470194C84DA76014A2E9FB5 /* XCLocalSwiftPackageReference "SleepOnsetCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SleepOnsetCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		63C154798978BF79FE2C689B /* SleepOnsetCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SleepOnsetCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6ACCC556A51E3AC369E2964F /* Project object */;
+}

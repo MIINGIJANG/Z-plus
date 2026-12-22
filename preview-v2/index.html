@@ -3,10 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>잠든 뒤 알람 미리보기</title>
-<meta name="claude:search" content="애플워치 수면 알람 앱 초안의 미리보기. 시작할 때 30분 알람 창을 잡아 두고, 손목 움직임으로 잠든 시각을 찾아 그 시각에서 목표 수면시간이 지나면 창 안에서 울리는 방식을 공개 수면 데이터 31명의 밤으로 재생한다. 설정·밤·아침 워치 화면 3개와 밤 타임라인, 31밤 결과 막대가 있는 어두운 밤하늘 색 페이지.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<title>수면 알람 · 상황별 워치 미리보기</title>
 <style>
 :root{color-scheme:dark;--bg:#14121a;--band:#1c1924;--ink:#f1eef6;--dim:#b4adc2;--line:#3a3446;--moon:#9fc2ff;--rem:#c7a6ff;--hr:#ff8fa3;--alarm:#ffb35c;--wake:#6b6378}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -87,34 +84,209 @@ svg text{font:13px "IBM Plex Sans KR",system-ui,sans-serif;fill:var(--dim)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+:root{--bg:#090f20;--band:#10192f;--line:#293653;--dim:#abb8d2;--moon:#a2e7df;--rem:#b8a8ff;--alarm:#ffdaa0;--ink:#f5f7ff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{max-width:1136px}.band:first-child{padding-top:0}
+header,nav,.row,.pair,.transport{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:82px}header strong{font-size:21px;letter-spacing:-.6px}header strong:before{content:"";display:inline-block;width:23px;height:23px;border-radius:50%;box-shadow:-7px 5px var(--moon);transform:translate(7px,-5px);margin-right:17px;vertical-align:middle}
+nav{gap:24px}a{color:var(--dim);font-size:14px;text-decoration:none}a:hover{color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:454px;border:1px solid #ffffff1a;background:#111932}
+.sky,.hero:before{position:absolute;inset:0;height:100%;z-index:-2}
+.hero:before{content:"";background:linear-gradient(90deg,#101932 4%,#101932ed 26%,#10193299 46%,transparent 75%);z-index:-1}
+.copy{padding:42px 0 42px 10%}.eyebrow{color:var(--moon);font-size:14px;font-weight:600}
+h1{font-size:clamp(38px,4.3vw,60px);letter-spacing:-.06em;margin:12px 0 16px;max-width:none;line-height:1.14}
+#explain{color:#d0daef;font-size:16px;min-height:50px}
+.pair{justify-content:flex-start;gap:32px;margin:25px 0 30px}
+.pair small{color:#bbc9e6;display:block;font-size:13px}.pair b{font-size:23px}.pair div+div{border-left:1px solid #ffffff30;padding-left:28px}
+button,select,input{font-family:inherit}button:hover{filter:brightness(1.17)}button:active{scale:.97}
+#play{min-width:155px;border-radius:30px;height:50px}#play:before{content:'▶';margin-right:10px;font-size:12px}#play.running:before{content:'Ⅱ'}
+#next,#speed{background:#ffffff09;border-color:#ffffff29;border-radius:30px;font-size:14px}
+.row{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.watches{display:block;margin:0;overflow:visible;padding:0}.wbox{display:none}.wbox.on{display:block}.wbox h3{display:none}
+.watch{width:270px;max-width:93%;aspect-ratio:270/322}.wbox.on .watch{transform:none}
+.case{background:linear-gradient(116deg,#adb3c1,#282c38 8%,#575d68 29%,#151822 67%,#737b89 89%,#191e28);box-shadow:0 26px 44px #03081f99,inset 0 1px 3px #fff8,inset 0 -4px 6px #040911}
+.case:after{content:"";position:absolute;inset:7px;background:#010308;border-radius:28% / 24%;box-shadow:0 0 0 2px #080911,inset 0 2px 3px #ffffff4a}
+.crown{background:repeating-linear-gradient(#757b88,#222936 2px);z-index:-1;right:-10px}
+.screen{background:#010308;padding:8% 6% 6%;font-size:15px;gap:7px;justify-content:center}
+.st{padding:0 6px}.st span:last-child,.kv span,.mute{color:#b1bdd2}.wbtn{min-height:41px}.stepper button{padding:0;min-height:38px;background:#172933;color:var(--moon)}.tg{background:#151e2c}.tg.yes i{background:#37988a}
+.ctl{margin:24px 0 0;display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:16px}
+.ctl label{font-size:13px;gap:8px}.ctl .check{display:flex;align-items:center;min-height:46px;color:var(--ink)}
+select,input[type=time]{width:100%;border:1px solid var(--line);background:var(--band);border-radius:12px;height:46px;color:white;padding:0 12px;font-size:15px}
+input[type=checkbox]{accent-color:var(--moon);width:18px;height:18px}
+.transport{margin-top:14px;font-size:13px;color:var(--dim)}.transport input{margin:0}.log{margin:0;background:transparent;padding:0;color:var(--dim);font-size:14px}
+.charts{margin-top:44px;gap:16px}.charts>div{padding:24px;background:var(--band);border-radius:22px}.charts h3{margin-bottom:20px;font-size:19px}
+svg text{font:12px system-ui;paint-order:stroke;stroke:#10192f;stroke-width:3px}
+h2{letter-spacing:-.04em}.fig{padding:20px;border:1px solid var(--line);border-radius:18px}.fig b{font-size:34px;margin-bottom:10px}
+@media(max-width:840px){.copy{padding:30px 0 30px 6%}.ctl{grid-template-columns:1fr 1fr}.pair{gap:14px}.pair div+div{padding-left:14px}.pair b{font-size:19px}#next,#speed{padding:0 10px}#play{min-width:120px}}
+@media(max-width:700px){header{height:64px}header strong{font-size:18px}nav{gap:12px}nav a{font-size:12px}.hero{grid-template-columns:1fr;padding:24px 8px}.sky{height:60%;top:40%;object-position:right}.hero:before{background:linear-gradient(#101932 40%,transparent 67%)}.copy{text-align:center;padding:0 6px 22px}h1{font-size:38px;margin:6px 0}.pair,.row{justify-content:center}.pair{margin:12px 0 18px}#explain{font-size:14px;min-height:0}.row button{font-size:13px!important;min-height:40px;height:40px!important}#play{min-width:0}.ctl{gap:12px}.ctl select{font-size:14px;padding:0 6px}.charts>div{padding:16px}.charts h3{font-size:16px}.figs{grid-template-columns:1fr 1fr;gap:8px}.fig{padding:12px}.fig b{font-size:25px}.fig span{font-size:12px}.screen{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+ 
+#situations{display:none}
+body.demo #situations{display:block}
+body.demo .hero>.copy:not(.scenePart),body.demo .hero>.watches,body.demo .hero~*,body.demo .band:not(:first-child),body:not(.demo) .scenePart{display:none}
+nav button{border:0;background:none;color:var(--dim);padding:0 3px;border-radius:0;font-size:15px}
+nav button[aria-pressed=true]{color:var(--moon);box-shadow:inset 0 -2px var(--moon)}
+#sceneList{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+#sceneList button{color:#ccd7ed;display:flex;align-items:center;justify-content:center;font-size:14px;gap:8px;padding:0 6px}
+#sceneList small{font-size:11px;color:#95a6c5}
+#sceneList button[aria-pressed=true]{background:#193b47;color:#c1ffef;border-color:var(--moon)}
+#sceneList button[aria-pressed=true] small{color:var(--moon)}
+.scenePart h2{font-size:clamp(30px,3.5vw,46px);margin:16px 0;letter-spacing:-.05em}
+#detail{max-width:28em;color:#d6dff1;line-height:1.7;min-height:82px}
+#guide{color:var(--alarm);font-size:14px;min-height:48px}
+:is(#face,.miniFace){gap:8px;text-align:center;overflow-y:auto;scrollbar-width:thin}
+:is(#face,.miniFace) .big{font-size:32px;letter-spacing:-.04em}
+:is(#face,.miniFace) .st{margin-bottom:3px}
+:is(#face,.miniFace) .wbtn{width:100%;padding:7px 4px;min-height:35px;margin:0;font-size:14px}
+:is(#face,.miniFace) .kv{font-size:14px}
+:is(#face,.miniFace) .panel{border-radius:16px;background:#121e30;padding:10px 5px;color:var(--moon)}
+:is(#face,.miniFace) .warn{color:var(--alarm);font-size:14px}
+:is(#face,.miniFace) input{font-size:20px;text-align:center}
+:is(#face,.miniFace) .mute{font-size:13px}
+:is(#face,.miniFace) .stepper .big{font-size:20px}
+:is(#face,.miniFace) .stepper button{padding:0}
+:is(#face,.miniFace) .stepper{gap:2px}
+:is(#face,.miniFace) .stepper button:disabled{opacity:.38}
+:is(#face,.miniFace) .primaryTime{font-size:24px;line-height:1.2;font-weight:700}
+#backScene,#forwardScene{border-radius:25px;font-size:14px;min-width:97px}
+#forwardScene{background:var(--moon);color:#07162a;font-weight:600}
+.demoNote{font-size:13px;margin:16px 0;color:var(--dim);max-width:none}
+@media(max-width:960px){#sceneList{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){#sceneList{grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}#sceneList button{font-size:12px;min-height:35px;padding:0 2px;gap:3px}#sceneList small{display:none}nav{gap:10px}nav button{font-size:13px}.scenePart h2{font-size:26px;margin:6px 0}#detail{font-size:14px;min-height:0;margin:0 auto 6px}#guide{font-size:13px;min-height:0;margin-bottom:10px}.scenePart.copy{padding-bottom:15px}.demo .hero{padding:15px 6px}.demo .watch{width:252px}.demo :is(#face,.miniFace){gap:6px}.demo :is(#face,.miniFace) .wbtn{min-height:33px}.demo .sky{height:64%;top:36%}}
+
+#categories{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+#categories button{min-height:36px;font-size:14px;background:transparent;border:0;color:var(--dim);padding:0 12px}
+#categories button.active{color:#102833;background:var(--moon);font-weight:700}
+#categories #allViews{border:1px solid #587186;margin-left:auto}
+#sceneList button[hidden],#gallery[hidden],#stage[hidden],#sceneList[hidden],#situations[hidden]{display:none}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;padding:0 0 30px}
+#gallery h2{grid-column:1/-1;margin:22px 0 4px;font-size:22px}
+.tile{background:#131e34;border:1px solid #23314b;border-radius:22px;padding:14px 4px;text-align:center;cursor:pointer}
+.tile:hover,.tile:focus-visible{outline:2px solid var(--moon)}
+.thumb{height:206px;position:relative;pointer-events:none}
+.thumb .watch{position:absolute;top:0;left:50%;margin-left:-135px;transform:scale(.61);transform-origin:top center;opacity:1;width:270px;max-width:none}
+.tile b{font-size:14px}.tile small{font-size:11px;display:block;color:var(--dim)}
+#chapter{font-size:13px}#sceneTitle{font-size:clamp(25px,3vw,40px)}
+:is(#face,.miniFace) .symbol{font-size:34px;color:var(--moon);line-height:1.2}
+:is(#face,.miniFace) .bars{display:flex;height:62px;margin-bottom:6px;gap:6px}
+.bars span{flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;font-size:11px;color:var(--dim)}
+.bars i{width:80%;max-height:44px;background:linear-gradient(var(--moon),#47778c);border-radius:5px;flex-shrink:0}
+:is(#face,.miniFace) .wbtn,:is(#face,.miniFace) .panel,:is(#face,.miniFace) input,:is(#face,.miniFace) .stepper{flex-shrink:0}
+:is(#face,.miniFace) .stepper button{font-size:16px;width:35px;min-height:35px}
+:is(#face,.miniFace) .panel{padding:7px 5px}
+:is(#face,.miniFace) .st{font-size:14px}:is(#face,.miniFace) .st span:first-child{white-space:nowrap}
+:is(#face,.miniFace) .st span:last-child{padding-left:3px}
+:is(#face,.miniFace) .capEdit{padding:0;border:none;min-height:22px;background:transparent;color:white;font-size:14px}
+:is(#face,.miniFace){font-size:14px;line-height:1.28;gap:6px}
+#stage .scenePart .watch{width:270px}
+#stage .scenePart :is(#face,.miniFace){justify-content:safe center}
+@media(max-width:700px){#categories{display:grid;grid-template-columns:repeat(4,1fr)}#categories button{padding:0 2px;font-size:12px;min-height:32px}#categories #allViews{margin:0}#gallery{grid-template-columns:repeat(2,1fr);gap:7px}.thumb .watch{transform:scale(.51)}.thumb{height:172px}#sceneTitle{font-size:24px}#stage .scenePart .watch{max-width:100%}.demoNote{margin:4px 0}#sceneList{margin-bottom:8px}.scenePart.copy{padding-bottom:10px}}
+@media(max-width:365px){.thumb .watch{transform:scale(.45)}.thumb{height:150px}header strong{font-size:15px}nav{gap:6px}nav button,nav a{font-size:12px}}
+
+
+/* Watch screens share the SwiftUI app's orange tint and neutral surfaces. */
+.watch .screen {
+  --watch-accent: #ffa33b;
+  --watch-secondary: #b8b8bf;
+  --watch-surface: #1f1f21;
+  color-scheme: dark;
+  color: #f5f5f7;
+  background: #000;
+  text-align: center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  justify-content: safe center;
+}
+.watch .screen .st { color: #f1f1f4; font-weight: 600; text-align: left; gap: 5px; }
+.watch .screen .st span:first-child { white-space: normal; }
+.watch .screen .st span:last-child { color: var(--watch-secondary); white-space: nowrap; }
+.watch .screen :is(.mute,.kv span) { color: var(--watch-secondary); }
+.watch .screen .kv b { color: #f5f5f7; font-weight: 600; }
+.watch .screen .panel {
+  background: var(--watch-surface);
+  color: #f5f5f7;
+  border-radius: 14px;
+  padding: 7px 8px;
+}
+.watch .screen .panel .mute { color: var(--watch-accent); }
+.watch .screen :is(.big,.primaryTime) {
+  font-family: ui-rounded, -apple-system, system-ui, sans-serif;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+.watch .screen .big { font-size: 33px; }
+.watch .screen .stepper .big { font-size: 22px; }
+.watch .screen .wbtn {
+  background: var(--watch-surface);
+  color: #f5f5f7;
+  flex-shrink: 0;
+  min-height: 35px;
+}
+.watch .screen :is(.wbtn.pri,.wbtn.al) { background: var(--watch-accent); color: #211204; }
+.watch .screen .wbtn.red { color: #ff8077; }
+.watch .screen .stepper button { background: var(--watch-surface); color: var(--watch-accent); }
+.watch .screen .capEdit { color: var(--watch-accent); }
+.watch .screen .tg { background: var(--watch-surface); }
+.watch .screen .tg.yes i { background: var(--watch-accent); }
+.watch .screen .tg.yes i::after { background: #24160a; }
+.watch .screen input[type=time] { background: var(--watch-surface); border-color: #444448; }
+.watch .screen :is(.warn,.symbol) { color: var(--watch-accent); }
+.watch .screen .bars i { background: linear-gradient(var(--watch-accent), #93541f); }
+.watch .screen :is(button,input):focus-visible { outline-color: var(--watch-accent); }
+.watch .screen .alarmSymbol { font-size: 25px; line-height: 1; color: var(--watch-accent); }
+.watch .screen .big.alarmTime { font-size: 41px; }
+.watch.ringing .screen { background: #000; }
+
+#sceneNav{display:flex;gap:8px;align-items:flex-start}
+#sceneNav #sceneList{display:flex;flex-wrap:wrap;gap:6px;flex:1;margin-bottom:10px}
+#sceneNav button{min-height:38px;padding:0 12px}
+#allViews{font-size:14px;white-space:nowrap}
+.condition{display:flex;align-items:center;gap:10px;color:var(--dim);margin:0 0 12px;font-size:14px}
+.condition[hidden]{display:none}
+.condition select{width:auto;max-width:100%}
+#gallery{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));padding-top:8px}
+#gallery .tile{height:auto;min-height:216px}
+.miniFace .wbtn{display:grid;place-items:center}
+.miniFace .stepper span{color:var(--watch-accent)}
+#face .st{padding-top:4px}
+#face{justify-content:safe center}
+@media(max-width:700px){#sceneNav button{font-size:12px;min-height:34px;padding:0 7px}#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
-<body>
+<body class="demo">
 <section class="band">
 <div class="wrap">
-<h1>시작할 때 30분 알람 창을 잡고, 그 안에서 잠든 시각 + N시간에 울려요</h1>
-<p class="sub">워치 앱 초안 그대로의 흐름을 공개 수면 데이터(실제 사람 31명의 하룻밤)로 재생해요. 애플워치는 밤중에 알람을 다시 예약할 수 없어서, 평소 잠드는 데 걸리는 시간(기본 22분)으로 창 위치를 미리 정해 둡니다.</p>
-
-<p class="sub"><label>최대 기상 시각 <input id="limit" type="time" value="08:00"></label> · <label><input type="checkbox" id="missing"> 센서 기록 누락 가정</label></p>
+<header><strong>수면 알람</strong><nav><button id="tour" aria-pressed="true">상황별 화면</button><button id="lab" aria-pressed="false">수면 재생</button><a href="#accH" id="stats">31밤 분석</a></nav></header>
+<div id="situations">
+<p class="demoNote">7개 워치 화면을 열고 ‘상황’에서 안내와 확인창을 확인하세요. 미리보기에서는 실제 알람이 울리지 않아요.</p>
+<div id="sceneNav"><div id="sceneList" role="group" aria-label="워치 화면 선택"></div><button type="button" id="allViews">전체 보기</button></div>
+<label class="condition" hidden>상황 <select id="condition"></select></label>
+<div id="gallery" hidden></div></div>
+<div class="hero" id="stage"><svg class="sky" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="nightSky" x2="0" y2="1"><stop stop-color="#111936"/><stop offset=".53" stop-color="#414d95"/><stop offset=".78" stop-color="#a68ec9"/><stop offset="1" stop-color="#162241"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffefcd" stop-opacity=".37"/><stop offset="1" stop-color="#ffe7dc" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="460" fill="url(#nightSky)"/><circle cx="1060" cy="100" r="142" fill="url(#halo)"/><circle cx="1060" cy="100" r="39" fill="#fff1d3"/><circle cx="287" cy="124" r="0.6" opacity="0.66" fill="white"/><circle cx="915" cy="94" r="0.6" opacity="0.75" fill="white"/><circle cx="707" cy="40" r="0.8" opacity="0.40" fill="white"/><circle cx="101" cy="163" r="0.8" opacity="0.90" fill="white"/><circle cx="880" cy="24" r="0.6" opacity="0.64" fill="white"/><circle cx="636" cy="215" r="0.8" opacity="0.34" fill="white"/><circle cx="228" cy="298" r="0.6" opacity="0.72" fill="white"/><circle cx="685" cy="132" r="0.8" opacity="0.92" fill="white"/><circle cx="639" cy="263" r="0.8" opacity="0.41" fill="white"/><circle cx="554" cy="94" r="1.4" opacity="0.24" fill="white"/><circle cx="1089" cy="16" r="1.4" opacity="0.89" fill="white"/><circle cx="1036" cy="145" r="1.4" opacity="0.50" fill="white"/><circle cx="378" cy="157" r="1" opacity="0.50" fill="white"/><circle cx="51" cy="152" r="1.4" opacity="0.77" fill="white"/><circle cx="1081" cy="218" r="0.6" opacity="0.27" fill="white"/><circle cx="908" cy="182" r="0.6" opacity="0.52" fill="white"/><circle cx="824" cy="29" r="0.8" opacity="0.58" fill="white"/><circle cx="820" cy="3" r="0.6" opacity="0.54" fill="white"/><circle cx="396" cy="87" r="0.6" opacity="0.61" fill="white"/><circle cx="715" cy="91" r="1" opacity="0.88" fill="white"/><circle cx="391" cy="227" r="0.6" opacity="0.25" fill="white"/><circle cx="275" cy="103" r="0.6" opacity="0.24" fill="white"/><circle cx="841" cy="62" r="0.8" opacity="0.89" fill="white"/><circle cx="943" cy="22" r="0.6" opacity="0.57" fill="white"/><circle cx="1073" cy="69" r="1" opacity="0.94" fill="white"/><circle cx="968" cy="243" r="0.6" opacity="0.68" fill="white"/><circle cx="724" cy="56" r="1" opacity="0.91" fill="white"/><circle cx="37" cy="95" r="1" opacity="0.68" fill="white"/><circle cx="697" cy="49" r="0.8" opacity="0.67" fill="white"/><circle cx="889" cy="137" r="0.8" opacity="0.23" fill="white"/><circle cx="390" cy="180" r="0.6" opacity="0.94" fill="white"/><circle cx="1094" cy="130" r="1.4" opacity="0.85" fill="white"/><circle cx="369" cy="11" r="1" opacity="0.76" fill="white"/><circle cx="1189" cy="240" r="0.8" opacity="0.50" fill="white"/><circle cx="240" cy="268" r="0.8" opacity="0.23" fill="white"/><circle cx="773" cy="16" r="0.8" opacity="0.35" fill="white"/><circle cx="1003" cy="195" r="0.6" opacity="0.76" fill="white"/><circle cx="858" cy="237" r="1" opacity="0.39" fill="white"/><circle cx="472" cy="57" r="1" opacity="0.89" fill="white"/><circle cx="1159" cy="80" r="0.8" opacity="0.87" fill="white"/><circle cx="652" cy="29" r="0.6" opacity="0.57" fill="white"/><circle cx="573" cy="21" r="1.4" opacity="0.73" fill="white"/><circle cx="567" cy="2" r="0.8" opacity="0.67" fill="white"/><circle cx="927" cy="119" r="1.4" opacity="0.60" fill="white"/><circle cx="286" cy="181" r="1" opacity="0.39" fill="white"/><circle cx="18" cy="194" r="0.6" opacity="0.33" fill="white"/><circle cx="1129" cy="185" r="1" opacity="0.84" fill="white"/><circle cx="1050" cy="134" r="0.8" opacity="0.39" fill="white"/><circle cx="1076" cy="81" r="1" opacity="0.83" fill="white"/><circle cx="1044" cy="253" r="1.4" opacity="0.81" fill="white"/><circle cx="1103" cy="97" r="1.4" opacity="0.50" fill="white"/><circle cx="158" cy="198" r="0.8" opacity="0.73" fill="white"/><circle cx="175" cy="25" r="1.4" opacity="0.45" fill="white"/><circle cx="111" cy="265" r="0.8" opacity="0.35" fill="white"/><circle cx="741" cy="0" r="1" opacity="0.78" fill="white"/><circle cx="44" cy="58" r="0.6" opacity="0.80" fill="white"/><circle cx="133" cy="50" r="0.6" opacity="0.89" fill="white"/><circle cx="527" cy="258" r="1" opacity="0.90" fill="white"/><circle cx="843" cy="294" r="1" opacity="0.44" fill="white"/><circle cx="107" cy="119" r="1" opacity="0.71" fill="white"/><circle cx="6" cy="122" r="0.8" opacity="0.24" fill="white"/><circle cx="644" cy="152" r="0.6" opacity="0.90" fill="white"/><circle cx="230" cy="52" r="1.4" opacity="0.82" fill="white"/><circle cx="359" cy="81" r="1.4" opacity="0.41" fill="white"/><circle cx="807" cy="181" r="0.8" opacity="0.81" fill="white"/><circle cx="628" cy="120" r="0.8" opacity="0.86" fill="white"/><circle cx="767" cy="20" r="1.4" opacity="0.91" fill="white"/><circle cx="1052" cy="277" r="0.8" opacity="0.27" fill="white"/><circle cx="489" cy="158" r="0.8" opacity="0.53" fill="white"/><circle cx="526" cy="124" r="0.8" opacity="0.28" fill="white"/><circle cx="984" cy="167" r="0.8" opacity="0.58" fill="white"/><circle cx="141" cy="173" r="0.8" opacity="0.49" fill="white"/><circle cx="1193" cy="234" r="1.4" opacity="0.67" fill="white"/><circle cx="99" cy="202" r="1.4" opacity="0.81" fill="white"/><circle cx="901" cy="184" r="0.8" opacity="0.41" fill="white"/><circle cx="20" cy="41" r="0.6" opacity="0.32" fill="white"/><circle cx="928" cy="40" r="0.8" opacity="0.62" fill="white"/><circle cx="547" cy="64" r="0.6" opacity="0.77" fill="white"/><circle cx="330" cy="299" r="1" opacity="0.60" fill="white"/><circle cx="406" cy="172" r="1.4" opacity="0.54" fill="white"/><circle cx="358" cy="207" r="1.4" opacity="0.62" fill="white"/><circle cx="870" cy="134" r="0.8" opacity="0.79" fill="white"/><circle cx="461" cy="271" r="1" opacity="0.71" fill="white"/><circle cx="1173" cy="23" r="0.8" opacity="0.66" fill="white"/><circle cx="494" cy="181" r="1.4" opacity="0.80" fill="white"/><circle cx="763" cy="63" r="0.8" opacity="0.46" fill="white"/><circle cx="766" cy="65" r="0.8" opacity="0.23" fill="white"/><circle cx="1032" cy="157" r="0.6" opacity="0.30" fill="white"/><circle cx="1042" cy="119" r="1.4" opacity="0.30" fill="white"/><circle cx="762" cy="258" r="1" opacity="0.21" fill="white"/><circle cx="339" cy="226" r="1" opacity="0.32" fill="white"/><circle cx="334" cy="260" r="0.8" opacity="0.73" fill="white"/><circle cx="535" cy="189" r="0.6" opacity="0.56" fill="white"/><circle cx="359" cy="43" r="1" opacity="0.71" fill="white"/><circle cx="1101" cy="230" r="1" opacity="0.72" fill="white"/><circle cx="1182" cy="164" r="0.8" opacity="0.84" fill="white"/><circle cx="103" cy="63" r="1" opacity="0.25" fill="white"/><circle cx="1085" cy="276" r="1.4" opacity="0.67" fill="white"/><circle cx="686" cy="220" r="0.6" opacity="0.37" fill="white"/><circle cx="834" cy="135" r="0.6" opacity="0.63" fill="white"/><circle cx="1147" cy="139" r="0.8" opacity="0.74" fill="white"/><circle cx="671" cy="204" r="0.6" opacity="0.88" fill="white"/><circle cx="717" cy="275" r="0.6" opacity="0.32" fill="white"/><circle cx="25" cy="231" r="1.4" opacity="0.52" fill="white"/><circle cx="738" cy="14" r="1.4" opacity="0.49" fill="white"/><circle cx="591" cy="56" r="0.8" opacity="0.90" fill="white"/><circle cx="224" cy="21" r="1.4" opacity="0.81" fill="white"/><circle cx="646" cy="206" r="0.8" opacity="0.54" fill="white"/><circle cx="339" cy="32" r="0.6" opacity="0.94" fill="white"/><circle cx="395" cy="133" r="1.4" opacity="0.77" fill="white"/><circle cx="998" cy="143" r="1" opacity="0.66" fill="white"/><circle cx="732" cy="138" r="1" opacity="0.43" fill="white"/><circle cx="1142" cy="240" r="0.8" opacity="0.31" fill="white"/><circle cx="864" cy="199" r="0.8" opacity="0.26" fill="white"/><circle cx="574" cy="185" r="0.6" opacity="0.81" fill="white"/><circle cx="941" cy="269" r="1.4" opacity="0.34" fill="white"/><circle cx="433" cy="76" r="1" opacity="0.23" fill="white"/><circle cx="58" cy="252" r="0.6" opacity="0.61" fill="white"/><circle cx="455" cy="57" r="0.8" opacity="0.92" fill="white"/><circle cx="848" cy="87" r="0.8" opacity="0.39" fill="white"/><circle cx="495" cy="246" r="1.4" opacity="0.29" fill="white"/><circle cx="706" cy="69" r="1" opacity="0.30" fill="white"/><circle cx="603" cy="120" r="1" opacity="0.46" fill="white"/><circle cx="564" cy="35" r="1" opacity="0.71" fill="white"/><circle cx="1137" cy="114" r="0.8" opacity="0.68" fill="white"/><circle cx="272" cy="79" r="1" opacity="0.39" fill="white"/><circle cx="142" cy="116" r="0.6" opacity="0.64" fill="white"/><circle cx="1197" cy="150" r="0.6" opacity="0.29" fill="white"/><circle cx="188" cy="0" r="0.6" opacity="0.71" fill="white"/><circle cx="997" cy="237" r="1.4" opacity="0.59" fill="white"/><circle cx="279" cy="263" r="0.8" opacity="0.33" fill="white"/><circle cx="540" cy="22" r="1" opacity="0.32" fill="white"/><circle cx="113" cy="276" r="1.4" opacity="0.38" fill="white"/><circle cx="1137" cy="259" r="1" opacity="0.37" fill="white"/><circle cx="260" cy="140" r="1" opacity="0.71" fill="white"/><circle cx="93" cy="259" r="0.6" opacity="0.64" fill="white"/><circle cx="50" cy="15" r="1" opacity="0.91" fill="white"/><circle cx="1066" cy="193" r="1.4" opacity="0.28" fill="white"/><circle cx="861" cy="263" r="0.6" opacity="0.48" fill="white"/><circle cx="1020" cy="182" r="1.4" opacity="0.36" fill="white"/><circle cx="283" cy="48" r="1" opacity="0.24" fill="white"/><circle cx="786" cy="166" r="1" opacity="0.83" fill="white"/><circle cx="248" cy="139" r="1" opacity="0.77" fill="white"/><circle cx="750" cy="138" r="0.6" opacity="0.41" fill="white"/><circle cx="708" cy="160" r="1" opacity="0.51" fill="white"/><circle cx="352" cy="50" r="1.4" opacity="0.32" fill="white"/><circle cx="487" cy="88" r="0.8" opacity="0.73" fill="white"/><circle cx="182" cy="191" r="1.4" opacity="0.81" fill="white"/><circle cx="995" cy="228" r="1.4" opacity="0.27" fill="white"/><circle cx="724" cy="247" r="0.6" opacity="0.57" fill="white"/><circle cx="569" cy="72" r="1.4" opacity="0.60" fill="white"/><circle cx="906" cy="202" r="1.4" opacity="0.51" fill="white"/><circle cx="975" cy="190" r="1.4" opacity="0.88" fill="white"/><circle cx="990" cy="157" r="0.6" opacity="0.48" fill="white"/><circle cx="36" cy="177" r="0.6" opacity="0.56" fill="white"/><circle cx="573" cy="198" r="0.6" opacity="0.85" fill="white"/><circle cx="829" cy="177" r="1.4" opacity="0.36" fill="white"/><circle cx="781" cy="92" r="0.8" opacity="0.47" fill="white"/><circle cx="106" cy="267" r="1" opacity="0.24" fill="white"/><circle cx="182" cy="13" r="0.6" opacity="0.77" fill="white"/><circle cx="860" cy="263" r="0.8" opacity="0.63" fill="white"/><circle cx="265" cy="261" r="0.6" opacity="0.64" fill="white"/><circle cx="247" cy="276" r="1" opacity="0.23" fill="white"/><circle cx="801" cy="170" r="0.8" opacity="0.92" fill="white"/><circle cx="94" cy="42" r="0.8" opacity="0.60" fill="white"/><circle cx="357" cy="278" r="0.8" opacity="0.27" fill="white"/><circle cx="335" cy="145" r="1" opacity="0.34" fill="white"/><circle cx="920" cy="172" r="0.6" opacity="0.62" fill="white"/><circle cx="726" cy="195" r="0.8" opacity="0.42" fill="white"/><circle cx="817" cy="139" r="0.8" opacity="0.43" fill="white"/><circle cx="465" cy="24" r="1" opacity="0.42" fill="white"/><circle cx="157" cy="79" r="0.8" opacity="0.95" fill="white"/><circle cx="714" cy="268" r="1" opacity="0.60" fill="white"/><circle cx="190" cy="243" r="0.8" opacity="0.69" fill="white"/><circle cx="1088" cy="228" r="0.8" opacity="0.42" fill="white"/><circle cx="325" cy="257" r="0.6" opacity="0.28" fill="white"/><circle cx="1071" cy="286" r="0.8" opacity="0.39" fill="white"/><circle cx="44" cy="200" r="1" opacity="0.91" fill="white"/><circle cx="551" cy="214" r="0.6" opacity="0.94" fill="white"/><circle cx="1195" cy="139" r="1.4" opacity="0.42" fill="white"/><circle cx="1171" cy="32" r="1" opacity="0.75" fill="white"/><circle cx="520" cy="20" r="1.4" opacity="0.43" fill="white"/><circle cx="91" cy="51" r="1.4" opacity="0.75" fill="white"/><circle cx="185" cy="169" r="1" opacity="0.74" fill="white"/><circle cx="374" cy="69" r="0.8" opacity="0.78" fill="white"/><circle cx="429" cy="245" r="0.6" opacity="0.56" fill="white"/><circle cx="849" cy="54" r="1.4" opacity="0.84" fill="white"/><circle cx="878" cy="87" r="1" opacity="0.58" fill="white"/><circle cx="457" cy="250" r="1.4" opacity="0.42" fill="white"/><circle cx="914" cy="127" r="1" opacity="0.60" fill="white"/><circle cx="474" cy="210" r="0.8" opacity="0.74" fill="white"/><circle cx="241" cy="222" r="1.4" opacity="0.37" fill="white"/><circle cx="1015" cy="247" r="0.6" opacity="0.90" fill="white"/><circle cx="518" cy="211" r="0.6" opacity="0.38" fill="white"/><circle cx="509" cy="167" r="1.4" opacity="0.83" fill="white"/><path d="M0 460 L0 256L3 263L6 262L9 265L12 265L15 268L18 268L21 273L24 275L27 274L30 279L33 276L36 280L39 278L42 278L45 282L48 279L51 280L54 282L57 283L60 280L63 286L66 283L69 281L72 284L75 286L78 284L81 285L84 283L87 289L90 288L93 286L96 289L99 292L102 288L105 291L108 290L111 289L114 290L117 288L120 291L123 290L126 293L129 286L132 288L135 289L138 290L141 286L144 284L147 287L150 285L153 285L156 281L159 277L162 282L165 276L168 278L171 275L174 274L177 279L180 273L183 273L186 277L189 277L192 273L195 278L198 279L201 275L204 278L207 278L210 276L213 281L216 278L219 277L222 280L225 281L228 283L231 282L234 280L237 278L240 282L243 280L246 280L249 280L252 281L255 281L258 278L261 280L264 279L267 278L270 275L273 276L276 273L279 276L282 273L285 276L288 273L291 273L294 275L297 274L300 275L303 279L306 278L309 276L312 277L315 275L318 276L321 276L324 278L327 274L330 276L333 269L336 268L339 270L342 268L345 265L348 266L351 263L354 261L357 260L360 258L363 257L366 250L369 253L372 248L375 250L378 248L381 248L384 246L387 243L390 241L393 240L396 238L399 237L402 235L405 239L408 233L411 234L414 233L417 231L420 230L423 232L426 232L429 232L432 229L435 227L438 225L441 224L444 226L447 226L450 225L453 219L456 219L459 219L462 221L465 217L468 216L471 215L474 219L477 216L480 218L483 222L486 218L489 218L492 219L495 220L498 225L501 225L504 228L507 226L510 227L513 231L516 230L519 234L522 234L525 236L528 235L531 238L534 234L537 235L540 237L543 241L546 237L549 240L552 237L555 237L558 237L561 242L564 241L567 239L570 241L573 240L576 244L579 243L582 245L585 244L588 245L591 247L594 247L597 249L600 246L603 246L606 247L609 249L612 249L615 255L618 250L621 252L624 251L627 253L630 251L633 255L636 253L639 250L642 252L645 253L648 250L651 251L654 251L657 248L660 251L663 250L666 252L669 249L672 247L675 252L678 250L681 247L684 248L687 253L690 251L693 253L696 252L699 256L702 255L705 257L708 259L711 261L714 262L717 263L720 265L723 265L726 265L729 267L732 271L735 269L738 268L741 269L744 271L747 274L750 277L753 274L756 273L759 277L762 275L765 278L768 280L771 278L774 283L777 284L780 285L783 285L786 286L789 284L792 287L795 291L798 290L801 293L804 294L807 294L810 295L813 298L816 299L819 299L822 303L825 300L828 303L831 301L834 303L837 301L840 303L843 300L846 302L849 302L852 297L855 297L858 296L861 296L864 296L867 291L870 289L873 289L876 289L879 290L882 286L885 286L888 289L891 284L894 287L897 282L900 282L903 281L906 281L909 282L912 279L915 279L918 282L921 281L924 275L927 274L930 273L933 272L936 270L939 270L942 273L945 270L948 265L951 266L954 265L957 261L960 262L963 257L966 256L969 259L972 253L975 255L978 255L981 251L984 255L987 253L990 253L993 250L996 256L999 254L1002 252L1005 254L1008 255L1011 254L1014 252L1017 253L1020 256L1023 257L1026 251L1029 252L1032 249L1035 250L1038 249L1041 246L1044 244L1047 244L1050 244L1053 237L1056 236L1059 237L1062 234L1065 232L1068 229L1071 229L1074 229L1077 225L1080 221L1083 224L1086 221L1089 217L1092 220L1095 218L1098 218L1101 213L1104 215L1107 212L1110 210L1113 211L1116 207L1119 207L1122 205L1125 203L1128 199L1131 199L1134 199L1137 196L1140 194L1143 191L1146 188L1149 183L1152 186L1155 179L1158 180L1161 177L1164 173L1167 172L1170 170L1173 164L1176 165L1179 160L1182 163L1185 157L1188 158L1191 154L1194 154L1197 155L1200 152V460Z" fill="#55558a"/><path d="M0 460 L0 324L3 321L6 323L9 323L12 324L15 325L18 326L21 325L24 325L27 322L30 323L33 321L36 323L39 318L42 322L45 319L48 317L51 320L54 315L57 318L60 314L63 314L66 315L69 312L72 316L75 315L78 313L81 314L84 314L87 313L90 317L93 313L96 314L99 317L102 316L105 320L108 320L111 317L114 319L117 321L120 319L123 320L126 322L129 323L132 322L135 319L138 325L141 320L144 321L147 321L150 322L153 323L156 320L159 320L162 319L165 319L168 319L171 314L174 314L177 316L180 317L183 316L186 317L189 313L192 316L195 315L198 317L201 313L204 314L207 313L210 314L213 311L216 314L219 313L222 311L225 311L228 305L231 309L234 303L237 302L240 303L243 299L246 294L249 295L252 291L255 288L258 286L261 287L264 285L267 282L270 280L273 278L276 280L279 274L282 277L285 277L288 273L291 273L294 274L297 269L300 267L303 268L306 272L309 266L312 267L315 270L318 268L321 269L324 266L327 267L330 264L333 267L336 262L339 266L342 265L345 262L348 263L351 261L354 262L357 258L360 263L363 259L366 261L369 260L372 258L375 258L378 261L381 261L384 263L387 262L390 264L393 262L396 267L399 268L402 267L405 268L408 271L411 270L414 276L417 275L420 277L423 276L426 276L429 278L432 277L435 282L438 277L441 278L444 283L447 278L450 281L453 281L456 279L459 283L462 279L465 279L468 282L471 279L474 277L477 281L480 282L483 280L486 281L489 281L492 283L495 283L498 284L501 283L504 286L507 285L510 284L513 286L516 287L519 288L522 287L525 286L528 290L531 288L534 290L537 290L540 287L543 286L546 288L549 288L552 285L555 285L558 284L561 284L564 285L567 286L570 288L573 284L576 286L579 286L582 287L585 288L588 292L591 289L594 295L597 297L600 296L603 300L606 302L609 300L612 302L615 306L618 305L621 307L624 309L627 312L630 313L633 315L636 317L639 317L642 318L645 319L648 315L651 321L654 317L657 323L660 318L663 320L666 321L669 321L672 322L675 323L678 327L681 329L684 329L687 328L690 329L693 331L696 330L699 334L702 332L705 335L708 335L711 340L714 336L717 339L720 336L723 339L726 337L729 338L732 341L735 337L738 339L741 338L744 334L747 336L750 334L753 335L756 328L759 329L762 331L765 326L768 328L771 326L774 322L777 322L780 321L783 319L786 319L789 320L792 316L795 314L798 314L801 317L804 315L807 314L810 314L813 310L816 312L819 311L822 312L825 310L828 307L831 310L834 305L837 303L840 307L843 305L846 304L849 302L852 301L855 300L858 301L861 299L864 299L867 296L870 295L873 291L876 291L879 295L882 296L885 295L888 292L891 294L894 291L897 294L900 295L903 295L906 297L909 293L912 296L915 294L918 297L921 297L924 298L927 297L930 295L933 299L936 294L939 294L942 297L945 293L948 294L951 295L954 290L957 291L960 288L963 289L966 288L969 285L972 288L975 283L978 282L981 283L984 282L987 281L990 278L993 282L996 278L999 281L1002 280L1005 276L1008 280L1011 280L1014 278L1017 278L1020 275L1023 273L1026 274L1029 271L1032 265L1035 263L1038 260L1041 264L1044 260L1047 257L1050 253L1053 252L1056 249L1059 246L1062 245L1065 239L1068 238L1071 236L1074 237L1077 232L1080 231L1083 231L1086 231L1089 227L1092 229L1095 230L1098 229L1101 225L1104 228L1107 225L1110 226L1113 228L1116 224L1119 224L1122 223L1125 225L1128 227L1131 227L1134 226L1137 226L1140 227L1143 222L1146 226L1149 222L1152 222L1155 226L1158 224L1161 223L1164 221L1167 224L1170 222L1173 224L1176 222L1179 221L1182 221L1185 220L1188 224L1191 224L1194 228L1197 225L1200 227V460Z" fill="#383e72"/><path d="M0 460 L0 358L3 357L6 363L9 359L12 364L15 360L18 363L21 363L24 362L27 367L30 364L33 363L36 366L39 362L42 366L45 362L48 359L51 362L54 362L57 362L60 360L63 356L66 357L69 357L72 356L75 353L78 355L81 351L84 351L87 350L90 354L93 352L96 350L99 351L102 346L105 347L108 349L111 348L114 346L117 346L120 344L123 342L126 339L129 340L132 335L135 332L138 334L141 332L144 327L147 330L150 327L153 321L156 322L159 316L162 319L165 315L168 311L171 313L174 309L177 307L180 309L183 310L186 305L189 306L192 303L195 307L198 304L201 307L204 305L207 302L210 302L213 305L216 305L219 302L222 304L225 304L228 304L231 302L234 302L237 303L240 301L243 304L246 305L249 302L252 303L255 304L258 304L261 299L264 302L267 304L270 305L273 305L276 301L279 301L282 305L285 306L288 305L291 306L294 307L297 308L300 313L303 312L306 314L309 313L312 315L315 315L318 317L321 321L324 319L327 321L330 322L333 322L336 320L339 318L342 319L345 321L348 320L351 316L354 318L357 320L360 320L363 314L366 317L369 315L372 318L375 318L378 318L381 318L384 317L387 318L390 315L393 316L396 318L399 321L402 321L405 319L408 320L411 322L414 322L417 322L420 324L423 324L426 319L429 323L432 323L435 323L438 324L441 323L444 323L447 324L450 322L453 323L456 324L459 323L462 322L465 326L468 326L471 324L474 327L477 330L480 330L483 328L486 329L489 335L492 335L495 337L498 336L501 342L504 345L507 344L510 344L513 345L516 349L519 351L522 350L525 357L528 359L531 358L534 356L537 360L540 358L543 359L546 363L549 365L552 362L555 363L558 366L561 365L564 364L567 366L570 368L573 369L576 368L579 368L582 368L585 368L588 369L591 371L594 371L597 370L600 373L603 375L606 376L609 372L612 374L615 373L618 373L621 372L624 371L627 373L630 373L633 373L636 374L639 371L642 367L645 368L648 364L651 362L654 361L657 360L660 360L663 362L666 355L669 357L672 358L675 352L678 352L681 350L684 354L687 351L690 351L693 349L696 348L699 347L702 348L705 345L708 347L711 346L714 346L717 346L720 348L723 346L726 342L729 344L732 347L735 343L738 342L741 344L744 342L747 342L750 342L753 339L756 341L759 337L762 338L765 336L768 338L771 338L774 338L777 332L780 336L783 335L786 337L789 333L792 338L795 336L798 335L801 338L804 334L807 339L810 335L813 338L816 339L819 337L822 338L825 340L828 337L831 338L834 336L837 337L840 335L843 334L846 335L849 330L852 327L855 326L858 325L861 327L864 323L867 324L870 321L873 321L876 319L879 316L882 317L885 314L888 314L891 313L894 314L897 313L900 312L903 312L906 313L909 309L912 308L915 308L918 311L921 309L924 308L927 308L930 306L933 302L936 303L939 300L942 299L945 302L948 301L951 297L954 295L957 296L960 297L963 296L966 291L969 293L972 293L975 295L978 294L981 292L984 290L987 294L990 294L993 295L996 294L999 295L1002 296L1005 301L1008 298L1011 303L1014 303L1017 306L1020 305L1023 305L1026 304L1029 307L1032 309L1035 307L1038 310L1041 306L1044 305L1047 307L1050 308L1053 304L1056 303L1059 306L1062 303L1065 302L1068 307L1071 305L1074 304L1077 306L1080 306L1083 302L1086 306L1089 304L1092 307L1095 305L1098 304L1101 306L1104 305L1107 306L1110 308L1113 307L1116 308L1119 304L1122 304L1125 306L1128 303L1131 305L1134 305L1137 301L1140 301L1143 300L1146 301L1149 299L1152 296L1155 294L1158 295L1161 291L1164 293L1167 289L1170 287L1173 285L1176 288L1179 282L1182 282L1185 280L1188 281L1191 281L1194 277L1197 279L1200 278V460Z" fill="#242e59"/><path d="M0 460 L0 379L3 382L6 381L9 379L12 375L15 377L18 373L21 372L24 368L27 370L30 368L33 366L36 366L39 364L42 361L45 360L48 358L51 354L54 352L57 353L60 350L63 347L66 349L69 345L72 343L75 344L78 344L81 340L84 342L87 339L90 341L93 342L96 344L99 344L102 340L105 343L108 342L111 345L114 344L117 347L120 344L123 346L126 344L129 345L132 344L135 344L138 345L141 345L144 347L147 344L150 348L153 347L156 344L159 345L162 348L165 343L168 347L171 344L174 343L177 346L180 347L183 350L186 350L189 348L192 350L195 350L198 354L201 350L204 352L207 357L210 354L213 356L216 356L219 360L222 357L225 359L228 358L231 356L234 355L237 360L240 355L243 358L246 355L249 354L252 352L255 354L258 351L261 352L264 349L267 353L270 350L273 352L276 351L279 347L282 350L285 352L288 348L291 353L294 354L297 351L300 350L303 354L306 352L309 356L312 356L315 356L318 356L321 359L324 357L327 359L330 358L333 361L336 359L339 363L342 362L345 362L348 360L351 363L354 366L357 364L360 364L363 367L366 368L369 366L372 371L375 369L378 374L381 375L384 376L387 373L390 376L393 380L396 380L399 383L402 388L405 389L408 391L411 393L414 395L417 393L420 398L423 400L426 398L429 403L432 404L435 406L438 407L441 403L444 403L447 405L450 409L453 403L456 405L459 408L462 407L465 406L468 409L471 405L474 405L477 405L480 406L483 410L486 407L489 407L492 405L495 407L498 408L501 408L504 408L507 409L510 411L513 407L516 410L519 408L522 408L525 406L528 404L531 403L534 405L537 404L540 403L543 400L546 400L549 396L552 394L555 397L558 395L561 391L564 392L567 391L570 387L573 385L576 387L579 383L582 385L585 384L588 382L591 383L594 382L597 382L600 382L603 385L606 382L609 387L612 382L615 384L618 382L621 385L624 385L627 384L630 386L633 383L636 384L639 384L642 384L645 379L648 379L651 380L654 381L657 382L660 376L663 377L666 376L669 376L672 379L675 374L678 375L681 378L684 377L687 377L690 373L693 373L696 378L699 374L702 375L705 376L708 374L711 378L714 378L717 376L720 378L723 376L726 375L729 373L732 374L735 370L738 370L741 367L744 366L747 364L750 364L753 363L756 364L759 357L762 361L765 357L768 352L771 351L774 354L777 351L780 351L783 348L786 345L789 346L792 347L795 342L798 344L801 344L804 340L807 345L810 342L813 340L816 341L819 340L822 339L825 341L828 336L831 336L834 336L837 337L840 338L843 333L846 336L849 331L852 335L855 334L858 332L861 330L864 334L867 330L870 333L873 333L876 333L879 331L882 335L885 333L888 335L891 335L894 337L897 340L900 338L903 339L906 342L909 347L912 346L915 351L918 348L921 354L924 354L927 354L930 357L933 355L936 355L939 357L942 358L945 360L948 361L951 360L954 360L957 362L960 364L963 363L966 365L969 363L972 365L975 367L978 368L981 370L984 371L987 370L990 372L993 372L996 371L999 376L1002 372L1005 375L1008 376L1011 376L1014 377L1017 382L1020 378L1023 378L1026 378L1029 376L1032 380L1035 374L1038 377L1041 374L1044 370L1047 373L1050 370L1053 366L1056 365L1059 367L1062 363L1065 359L1068 362L1071 359L1074 358L1077 358L1080 355L1083 353L1086 353L1089 353L1092 351L1095 351L1098 354L1101 354L1104 350L1107 353L1110 351L1113 355L1116 351L1119 352L1122 354L1125 351L1128 354L1131 352L1134 352L1137 351L1140 347L1143 351L1146 346L1149 346L1152 348L1155 347L1158 343L1161 343L1164 343L1167 343L1170 344L1173 341L1176 339L1179 338L1182 343L1185 341L1188 339L1191 337L1194 340L1197 337L1200 340V460Z" fill="#131e3a"/><path d="M0 460 L0 381L3 384L6 386L9 386L12 385L15 384L18 385L21 386L24 388L27 387L30 390L33 389L36 387L39 386L42 386L45 387L48 390L51 385L54 388L57 390L60 387L63 384L66 386L69 385L72 385L75 387L78 387L81 388L84 390L87 386L90 387L93 392L96 391L99 390L102 389L105 392L108 394L111 394L114 395L117 394L120 391L123 394L126 393L129 393L132 391L135 392L138 393L141 389L144 392L147 386L150 390L153 388L156 387L159 386L162 388L165 384L168 383L171 384L174 381L177 384L180 382L183 383L186 388L189 384L192 386L195 387L198 386L201 388L204 393L207 392L210 395L213 394L216 394L219 396L222 395L225 397L228 401L231 401L234 400L237 402L240 402L243 405L246 404L249 405L252 407L255 409L258 410L261 409L264 408L267 410L270 412L273 411L276 414L279 416L282 420L285 418L288 421L291 426L294 425L297 426L300 429L303 429L306 432L309 436L312 439L315 436L318 441L321 443L324 441L327 442L330 447L333 442L336 448L339 446L342 449L345 448L348 444L351 445L354 447L357 443L360 446L363 445L366 441L369 441L372 441L375 443L378 443L381 446L384 441L387 442L390 442L393 443L396 441L399 443L402 443L405 444L408 441L411 445L414 443L417 444L420 440L423 438L426 441L429 438L432 437L435 438L438 438L441 437L444 434L447 434L450 432L453 427L456 430L459 427L462 429L465 423L468 427L471 424L474 423L477 420L480 421L483 421L486 424L489 425L492 422L495 424L498 425L501 424L504 423L507 423L510 426L513 425L516 427L519 425L522 426L525 427L528 423L531 423L534 426L537 426L540 422L543 425L546 424L549 424L552 425L555 421L558 418L561 417L564 418L567 416L570 415L573 417L576 417L579 417L582 413L585 418L588 416L591 418L594 416L597 415L600 412L603 414L606 416L609 411L612 412L615 410L618 410L621 414L624 409L627 408L630 409L633 409L636 403L639 402L642 402L645 400L648 398L651 394L654 397L657 392L660 390L663 386L666 386L669 386L672 383L675 385L678 383L681 382L684 380L687 380L690 378L693 374L696 377L699 375L702 377L705 377L708 373L711 374L714 376L717 376L720 377L723 377L726 376L729 373L732 371L735 373L738 375L741 374L744 375L747 371L750 374L753 369L756 369L759 372L762 373L765 373L768 373L771 376L774 372L777 377L780 378L783 373L786 376L789 380L792 381L795 383L798 382L801 386L804 384L807 385L810 392L813 391L816 392L819 397L822 397L825 396L828 401L831 401L834 399L837 401L840 402L843 402L846 403L849 406L852 405L855 406L858 403L861 402L864 406L867 402L870 406L873 405L876 405L879 408L882 409L885 410L888 406L891 411L894 409L897 412L900 408L903 414L906 415L909 410L912 413L915 415L918 418L921 414L924 413L927 417L930 417L933 416L936 416L939 418L942 417L945 417L948 413L951 416L954 417L957 413L960 415L963 411L966 416L969 411L972 411L975 415L978 416L981 415L984 416L987 416L990 420L993 420L996 422L999 421L1002 419L1005 420L1008 427L1011 429L1014 425L1017 430L1020 432L1023 428L1026 433L1029 431L1032 428L1035 433L1038 430L1041 432L1044 428L1047 430L1050 426L1053 426L1056 427L1059 425L1062 426L1065 422L1068 425L1071 424L1074 422L1077 421L1080 420L1083 422L1086 423L1089 422L1092 421L1095 418L1098 419L1101 419L1104 420L1107 417L1110 419L1113 413L1116 417L1119 413L1122 415L1125 413L1128 411L1131 411L1134 407L1137 407L1140 401L1143 398L1146 400L1149 395L1152 390L1155 390L1158 389L1161 385L1164 382L1167 377L1170 379L1173 373L1176 372L1179 369L1182 368L1185 364L1188 359L1191 359L1194 358L1197 357L1200 355V460Z" fill="#0a142a"/></svg>
+<div class="scenePart copy" aria-live="polite"><div id="chapter" class="eyebrow"></div><h2 id="sceneTitle"></h2><p id="detail"></p><p id="guide"></p><div class="row"><button id="backScene">‹ 이전</button><button id="forwardScene">다음 ›</button></div></div>
+<div class="scenePart"><div class="watch" style="opacity:1"><div class="case"></div><div class="crown"></div><div id="face" class="screen"></div></div></div>
+<div class="copy"><div class="eyebrow" id="status">예상 알람 범위</div>
+<h1 id="headline">잠든 뒤 알람</h1><p id="explain"></p>
+<div class="pair"><div><small>목표 수면</small><b id="goal"></b></div><div><small>취침 시작</small><b id="startTime"></b></div><div><small>기상 한도</small><b id="cap"></b></div></div>
+<div class="row"><button id="play" class="on">재생</button><button id="next">다음 장면</button><button id="speed">속도 ×1</button></div></div>
 <div class="watches">
  <div class="wbox" id="b0"><div class="watch"><div class="case"></div><div class="crown"></div><div class="screen" id="s0"></div></div><h3>설정</h3></div>
  <div class="wbox" id="b1"><div class="watch" id="w1"><div class="case"></div><div class="crown"></div><div class="screen" id="s1"></div></div><h3>밤</h3></div>
  <div class="wbox" id="b2"><div class="watch"><div class="case"></div><div class="crown"></div><div class="screen" id="s2"></div></div><h3>아침</h3></div>
 </div>
 
-<div class="ctl">
- <label>재생할 밤<select id="night"></select></label>
- <label>누운 시각<select id="bed"></select></label>
- <button id="play" class="on">재생</button>
- <button id="next">다음 순간으로</button>
- <button id="speed">속도 ×1</button>
-</div>
-<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="재생 위치">
-<div class="log" id="log"><b>준비</b> · 데이터를 불러오는 중이에요.</div>
+</div><div class="ctl">
+<label>수면 기록<select id="night"></select></label><label>취침 시작<select id="bed"></select></label>
+<label>기상 한도<input id="limit" type="time" value="08:00"></label>
+<label class="check"><input type="checkbox" id="missing">센서 누락 시뮬레이션</label></div>
+<div class="transport"><span id="now"></span><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="재생 위치">
+<span id="end"></span></div><div class="log" id="log"><b>준비</b> · 데이터를 불러오는 중이에요.</div>
 
-<div class="charts">
+<div class="charts" id="timeline">
  <div><h3 id="h-zoom">처음 90분: 15분마다 확인해서 잠든 시각을 찾는 구간</h3><svg id="zoom" height="230" role="img" aria-label="처음 90분 확대 그래프"></svg></div>
- <div><h3>밤 전체: 알람 창과 울린 시각</h3><svg id="full" height="230" role="img" aria-label="밤 전체 그래프"></svg>
+ <div><h3>밤 전체 · 수면 단계와 알람</h3><svg id="full" height="230" role="img" aria-label="밤 전체 그래프"></svg>
  <div class="key"><span><i style="background:var(--moon)"></i>얕은·깊은 잠</span><span><i style="background:var(--rem)"></i>렘수면</span><span><i style="background:var(--wake)"></i>깸</span><span><i style="background:#8a82a0"></i>손목 움직임</span><span><i style="background:var(--alarm);opacity:.5"></i>30분 알람 창</span><span><i style="background:var(--hr)"></i>최대 기상 시각</span></div>
  <p class="note" style="margin-top:6px">맨 위 띠는 수면검사(뇌파)로 잰 정답이에요. 워치는 이걸 모르고 움직임만 봐요. 데이터에는 실제 시각이 없어서 누운 시각을 골라 붙였어요. 수면검사가 약 8시간이라 그 뒤는 비어 있어요.</p>
  </div>
@@ -128,7 +300,7 @@ ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 <p class="sub">막대는 “실제 잠든 시각 + 목표 시간”보다 알람이 얼마나 일찍(왼쪽)·늦게(오른쪽) 울렸는지예요. 각 사람은 나머지 30명으로 학습한 모델로 판단했어요.</p>
 <div class="figs" id="figs"></div>
 <div class="diffs" id="diffs"></div>
-<div class="key" style="margin-top:10px"><span><i style="background:var(--moon)"></i>잠든 시각 + N에 울림</span><span><i style="background:var(--alarm)"></i>창 끝·시작에 걸려 당겨지거나 밀림</span><span><i style="background:var(--hr)"></i>기상 한도에 맞춰 조정</span></div>
+<div class="key" style="margin-top:10px"><span><i style="background:var(--moon)"></i>잠든 시각 + 목표 시간에 울림</span><span><i style="background:var(--alarm)"></i>창 끝·시작에 걸려 당겨지거나 밀림</span><span><i style="background:var(--hr)"></i>기상 한도에 맞춰 조정</span></div>
 </div>
 </section>
 
@@ -146,7 +318,7 @@ ul{margin:0;padding-left:20px}li{margin-bottom:6px}
  <div>
   <h2>아직 실제 워치에서 확인 못 한 것</h2>
   <ul>
-   <li>Swift 코드 빌드와 테스트 (판단 로직은 파이썬판으로 31명 모두 같은 결과 확인)</li>
+   <li>워치 앱 전체 빌드와 실제 진동 전달</li>
    <li>밤새 백그라운드 새로고침이 실제로 몇 번 오는지 (위 재생은 15분마다로 가정)</li>
    <li>움직임 기록이 최대 3분 늦게 읽히는 것 (재생에 반영함)</li>
    <li>실제 착용 정확도: 실험실 31명 기준 평균 9.5분 오차, 20분 이내 97%</li>
@@ -156,6 +328,225 @@ ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 </div>
 </section>
 
+<script>
+{
+ const el = id => document.getElementById(id);
+ const names = ['첫 사용','취침 설정','수면 진행','기상 알람','아침 요약','입면 시각 수정','자동 보정'];
+ const descriptions = [
+  '손목 움직임으로 입면을 추정하고, 건강 앱 수면 기록으로 다음 날 비교해요.',
+  '목표 수면시간과 기상 한도를 정한 뒤 수면을 시작하세요.',
+  '입면이 확인되면 예상 범위 대신 예정 알람 시각을 보여줘요.',
+  '알람 시각과 끄기 버튼을 표시해요.',
+  '지난밤의 입면과 알람을 확인하고 건강 앱 기록과 비교해요.',
+  '자정을 넘어 잠들었어도 취침 시작부터 기상 사이의 시각을 저장할 수 있어요.',
+  '학습에 사용한 밤 수와 최근 오차를 확인해요.'
+ ];
+ const situations = [
+  [['normal','기본'],['denied','건강 앱 연결 대기']],
+  [['normal','기본'],['battery','배터리 부족'],['charging','충전 중'],['denied','동작 권한 거부'],['unsupported','기록 미지원'],['save','저장 실패'],['limit','기상 한도가 이른 날']],
+  [['normal','기록 중'],['detected','입면 감지'],['waiting','오래 기다리는 중'],['missing','센서 누락'],['delay','새로고침 지연'],['storage','움직임 저장 오류'],['cancel','취소 확인']],
+  [['normal','알람 울림'],['limited','기상 한도 적용'],['fallback','입면 감지 실패']],
+  [['normal','건강 앱 비교 완료'],['noHealth','건강 기록 대기'],['noAlarm','실행 기록 없음'],['late','늦은 입면'],['fallback','센서 누락'],['recovered','밤사이 기록 중단']],
+  [['normal','기본'],['invalid','입력 오류']],
+  [['normal','학습 대기'],['active','보정 적용'],['offline','백그라운드 비교 대기']]
+ ];
+ const conditions = el('condition');
+ const list = el('sceneList');
+ const gallery = el('gallery');
+ let page = 0;
+ let state = 'normal';
+ let hours = 7;
+ let cap = '08:00';
+ let capOpen = false;
+ let corrected = '';
+ let usedRing = '';
+ let usedOnset = '';
+ let returningFromAlarm = false;
+ let pending = '';
+ let priorSleepState = 'normal';
+ let connected = false;
+
+ const button = (label, act, style = 'pri') => `<button type="button" class="wbtn ${style}" data-act="${act}">${label}</button>`;
+ const muted = label => `<div class="mute">${label}</div>`;
+ const warning = label => `<div class="warn" role="status">${label}</div>`;
+ const row = (label, value) => `<div class="kv"><span>${label}</span><b>${value}</b></div>`;
+ const metric = (label, value, large = false) => `<div class="panel">${muted(label)}<div class="${large ? 'big' : 'primaryTime'}">${value}</div></div>`;
+ const field = (label, value, act) => `<input type="time" aria-label="${label}" value="${value}" data-field="${act}">`;
+ const clock = minute => {
+  const m = (minute + 1440) % 1440;
+  return [Math.floor(m / 60), m % 60].map(n => String(n).padStart(2,'0')).join(':');
+ };
+ function schedule(kind) {
+  const [h,m] = cap ? cap.split(':').map(Number) : [0,0];
+  const capOffset = kind === 'limit' || kind === 'limited' ? 390 : cap ? (h*60+m+30)%1440 || 1440 : Infinity;
+  const first = Math.max(1, Math.min(hours*60+7, capOffset-30));
+  const last = Math.min(first+29, capOffset);
+  const range = clock(first-30)+'–'+clock(last-30);
+  const ring = onset => clock(Math.max(first, Math.min(last,hours*60+onset))-30);
+  return {range, ring, capOffset};
+ }
+ function screen(index, variant, thumbnail = false) {
+  const plan = schedule(variant);
+  let view;
+  switch(index) {
+   case 0:
+    view = muted('누운 뒤 수면 시작을 누르세요.')+muted('건강 앱 수면 읽기를 연결하면 자동 비교를 시작해요.')
+     + (variant==='denied' ? warning('건강 앱 수면 읽기 권한을 확인하세요.') : connected && !thumbnail ? muted('수면 읽기 연결 요청 완료') : '')
+     +button('건강 앱 연결','connect','')+button('취침 설정','1');
+    break;
+   case 1: {
+    const notices = {battery:'배터리가 15% 이하예요. 시작하면 확인창이 열려요.',charging:'충전기를 빼고 착용해 주세요.',denied:'동작 및 피트니스 권한이 필요해요.',unsupported:'이 워치는 움직임 기록을 지원하지 않아요.',save:'저장에 실패해 알람을 예약하지 못했어요.',limit:'06:00 기상 한도 때문에 목표보다 일찍 울려요.'};
+    const duration = Math.floor(hours)+'시간'+(hours%1?' 30분':'');
+    view = `<div class="stepper"><button data-act="less" aria-label="30분 줄이기" ${hours<=1?'disabled':''}>−</button><b class="big">${duration}</b><button data-act="more" aria-label="30분 늘리기" ${hours>=11?'disabled':''}>+</button></div>`
+     +button('기상 한도 '+(variant==='limit'?'06:00':cap||'없음'),'cap','')
+     +(capOpen&&!thumbnail ? field('기상 한도',cap||'08:00','cap')+button(cap?'한도 끄기':'한도 켜기','capToggle','') : '')
+     +metric('예상 알람',plan.range)
+     +(notices[variant]?warning(notices[variant]):'')
+     +button('수면 시작','start')+button('자동 보정','6','');
+    break;
+   }
+   case 2: {
+    const notices = {normal:'잠든 시점 확인 중',detected:'잠든 시각 23:53',waiting:'기록 시작 후 1시간 · 입면 확인 중',missing:'움직임 기록 대기 중 · 입면을 못 찾으면 시작 시각 기준으로 울려요.',delay:'새 기록을 아직 확인하지 못했어요.',storage:'움직임 저장에 실패했어요.'};
+    view = variant==='cancel' && !thumbnail
+     ? warning('기록을 취소할까요? 이번 수면의 알람도 취소돼요.')+button('계속 기록','keep')+button('기록 취소','1','red')
+     : (variant==='detected'?metric('예정 알람',plan.ring(23),true):metric('예상 알람 범위',plan.range))
+       +row('취침 시작','23:30')+muted(notices[variant]||notices.normal)
+       +button('기록 취소','cancel','red');
+    break;
+   }
+   case 3:
+    view = '<div class="alarmSymbol" aria-hidden="true">☀</div>'+metric('일어날 시간이에요',plan.ring(variant==='fallback'?0:23),true)
+     +(variant==='limited'?muted('기상 한도 06:00'):variant==='fallback'?muted('취침 시작 시각 기준'):'')
+     +button('알람 끄기','stop','al');
+    break;
+   case 4: {
+    const notices = {normal:'건강 앱 기록 23:58',noHealth:'건강 앱 수면 기록을 기다리고 있어요.',noAlarm:'알람 실행 기록이 없어요. 기본 시계 알람을 확인하세요.',late:'알람 구간이 끝나기 전에 울렸어요.',fallback:'입면을 못 찾아 취침 시작 시각 기준으로 울렸어요.',recovered:'밤사이 움직임 기록이 끊겼어요.'};
+    const onset = corrected || (variant==='late'?'00:20':variant==='fallback'?'':returningFromAlarm?usedOnset:'23:53');
+    view = (onset?metric(corrected?'수정한 시각':'잠든 시각',onset):muted('잠든 시점을 못 찾았어요'))
+      +(variant==='noAlarm'||variant==='recovered'?'':row('알람',returningFromAlarm?usedRing:plan.ring(variant==='late'?50:variant==='fallback'?0:23)))
+      +(variant==='normal'?muted(notices[variant]):warning(notices[variant]))
+      +button('잠든 시각 고치기','5','')+button('자동 보정','6','')+button('확인','1');
+    break;
+   }
+   case 5:
+    view = field('실제 잠든 시각',variant==='invalid'?'15:00':corrected||'23:53','onset')
+     +(variant==='invalid'?warning('취침 시작부터 기상 사이로 골라 주세요.'):muted('취침 시작부터 기상 사이의 시각'))
+     +button('저장','saveOnset')+button('돌아가기','4','');
+    break;
+   case 6:
+    view = metric('유효 기록',variant==='active'?'9밤':'3밤')
+     +muted(variant==='active'?'다음 보정 −4분 · 평균 오차 6분 → 2분':'입면 보정 대기')
+     +(variant==='offline'?warning('백그라운드 비교 대기 · 앱을 열 때 다시 시도해요.'):'')
+     +button('지금 다시 비교','sync','')+button('취침 설정','1');
+    break;
+  }
+  return `<div class="st"><span>${names[index]}</span></div>`+view;
+ }
+ function show(index, variant = 'normal') {
+  page = index;
+  state = variant;
+  gallery.hidden = true;
+  el('stage').hidden = false;
+  conditions.parentElement.hidden = false;
+  conditions.replaceChildren(...situations[index].map(([key,label]) => new Option(label,key)));
+  conditions.value = variant;
+  [...list.children].forEach((b,j) => b.setAttribute('aria-pressed',j===index));
+  el('chapter').textContent = '워치 미리보기';
+  el('sceneTitle').textContent = names[index];
+  el('detail').textContent = descriptions[index];
+  el('guide').textContent = '';
+  el('backScene').disabled = index===0;
+  el('forwardScene').textContent = index===names.length-1?'전체 보기':'다음 ›';
+  renderFace();
+ }
+ function renderFace() {
+  const face = el('face');
+  face.innerHTML = pending
+    ? warning(pending)+button('돌아가기','dismiss','')+button('계속 시작','continue')
+    : screen(page,state);
+ }
+ function overview() {
+  conditions.parentElement.hidden = true;
+  gallery.hidden = false;
+  el('stage').hidden = true;
+  [...list.children].forEach(b=>b.setAttribute('aria-pressed',false));
+ }
+ names.forEach((name,i) => {
+  const tab = document.createElement('button');
+  tab.textContent = name;
+  tab.onclick = () => { pending=''; returningFromAlarm=false; show(i); };
+  list.appendChild(tab);
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = 'tile';
+  tile.setAttribute('aria-label',name+' 열기');
+  tile.innerHTML = `<div class="thumb" inert aria-hidden="true"><div class="watch"><div class="case"></div><div class="crown"></div><div class="screen miniFace"></div></div></div><b>${name}</b>`;
+  // Preview buttons are decorative spans here. The tile is the only interactive control.
+  tile.querySelector('.miniFace').innerHTML = screen(i,'normal',true).replace(/<button\b[^>]*class="([^"]*)"[^>]*>/g,'<span class="$1">').replace(/<button\b[^>]*>/g,'<span>').replace(/<\/button>/g,'</span>').replace(/<input[^>]*>/g,'<span class="panel">23:53</span>');
+  tile.onclick = tab.onclick;
+  gallery.appendChild(tile);
+ });
+ conditions.onchange = () => { pending=''; returningFromAlarm=false; show(page,conditions.value); };
+ el('allViews').onclick = overview;
+ el('backScene').onclick = () => { pending=''; show(Math.max(0,page-1)); };
+ el('forwardScene').onclick = () => { pending=''; if(page===6)overview();else show(page+1); };
+ el('face').onchange = event => {
+  if (event.target.dataset.field !== 'cap') return;
+  cap = event.target.value;
+  renderFace();
+ };
+ el('face').onclick = event => {
+  const act = event.target.closest('[data-act]')?.dataset.act;
+  if(!act) return;
+  if (/^[0-6]$/.test(act)) { show(Number(act)); return; }
+  switch(act) {
+   case 'more': hours=Math.min(11,hours+.5); break;
+   case 'less': hours=Math.max(1,hours-.5); break;
+   case 'cap': capOpen=!capOpen; break;
+   case 'capToggle': cap=cap?'':'08:00'; break;
+   case 'connect': connected=true; show(0); return;
+   case 'start':
+    if(['denied','unsupported','save'].includes(state)) return;
+    if(state==='battery'||state==='charging') {
+     pending=state==='battery'?'배터리가 부족해 밤중에 워치가 꺼질 수 있어요.':'충전기를 빼고 워치를 착용해 주세요.';
+     break;
+    }
+    if(state==='limit') cap='06:00';
+    corrected=''; returningFromAlarm=false; show(2); return;
+   case 'dismiss': pending=''; break;
+   case 'continue': pending=''; corrected=''; returningFromAlarm=false; show(2); return;
+   case 'cancel': priorSleepState=state; show(2,'cancel'); return;
+   case 'keep': show(2,priorSleepState); return;
+   case 'stop':
+    usedOnset=state==='fallback'?'':'23:53';
+    usedRing=schedule(state).ring(state==='fallback'?0:23);
+    returningFromAlarm=true;
+    show(4,state==='fallback'?'fallback':'normal'); return;
+   case 'saveOnset': {
+    const value = el('face').querySelector('[data-field=onset]').value;
+    const [h,m] = value.split(':').map(Number);
+    const selected = (h*60+m+30)%1440;
+    const [wakeHour,wakeMinute] = (returningFromAlarm ? usedRing : schedule('normal').ring(23)).split(':').map(Number);
+    if(!value || selected>(wakeHour*60+wakeMinute+30)%1440){show(5,'invalid');return;}
+    corrected=value;show(4);return;
+   }
+   case 'sync': show(6,state==='offline'?'normal':state); return;
+  }
+  renderFace();
+ };
+ function switchView(demo) {
+  document.body.classList.toggle('demo',demo);
+  el('stage').hidden=demo&&!gallery.hidden;
+  el('tour').setAttribute('aria-pressed',demo);
+  el('lab').setAttribute('aria-pressed',!demo);
+  if(demo && el('play').classList.contains('running')) el('play').click();
+ }
+ el('tour').onclick=()=>switchView(true);
+ el('lab').onclick=el('stats').onclick=()=>switchView(false);
+ show(0);
+ overview();
+}
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -209,7 +600,7 @@ function screens(){
    <div class="stepper"><button id="minus" aria-label="30분 줄이기">−</button><div class="big" style="font-size:1.5em">${hrs(N)}</div><button id="plus" aria-label="30분 늘리기">+</button></div>
    <button class="tg ${useLatest?'yes':''}" id="tgl"><span>최대 기상 시각</span><i></i></button>
    ${useLatest?`<div class="kv"><span>기상 한도</span><b>${pad(latestClock/60|0)}:${pad(latestClock%60)}</b></div>`:''}
-   <button class="wbtn pri" id="startBtn">시작</button>`;
+   <button class="wbtn pri" id="startBtn">수면 시작</button>`;
   // 밤
   const w1=$('w1'); const ringing=t>=s.ring&&t<s.ring+1;
   w1.classList.toggle('ringing',ringing);
@@ -221,9 +612,9 @@ function screens(){
     const inWin=t>=s.p.ws;
     let rows=`<div class="kv"><span>시작</span><b>${clock(0)}</b></div>`;
     rows+=knows?`<div class="kv"><span>잠든 시각</span><b>${clock(s.onset)}</b></div>`:`<div class="mute">잠든 시점 확인 중</div>`;
-    rows+=inWin||knows?`<div class="kv"><span>알람</span><b>${clock(decide(s.p,knows?s.onset:null).ring)}</b></div>`:`<div style="font-size:.9em">알람 창 ${clock(s.p.ws)}~${clock(s.p.we)}</div>`;
+    rows+=inWin||knows?`<div class="kv"><span>알람</span><b>${clock(decide(s.p,knows?s.onset:null).ring)}</b></div>`:`<div style="font-size:.9em">예상 알람 ${clock(s.p.ws)}~${clock(Math.min(s.p.we-1,s.p.L??Infinity))}</div>`;
     if(lastC!=null)rows+=`<div class="mute" style="font-size:.85em">마지막 확인 ${clock(lastC)} · ${nChecks}회</div>`;
-    $('s1').innerHTML=ringing?`<div class="st"><span>알람</span><span>${clock(t)}</span></div><div class="big">${clock(s.ring)}</div><div style="text-align:center">일어날 시간이에요</div><button class="wbtn al">알람 끄기</button>`
+    $('s1').innerHTML=ringing?`<div class="st"><span>알람</span><span>${clock(t)}</span></div><div class="alarmSymbol" aria-hidden="true">☀</div><div class="big alarmTime">${clock(s.ring)}</div><div style="text-align:center">일어날 시간이에요</div><button class="wbtn al">알람 끄기</button>`
       :`<div class="st"><span>${knows?'잠듦':'기록 중'}</span><span>${clock(Math.min(t,s.end))}</span></div>${rows}<button class="wbtn red">취소</button>`;
   }
   // 아침
@@ -249,10 +640,10 @@ function screens(){
 
 function logLine(){
   const s=S, L=$('log'); let h='',b='',al=false;
-  if(t<0){h='설정';b=`목표 ${hrs(N)}, 누운 시각 ${clock(0)}. 시작하면 알람 창이 ${clock(s.p.ws)}~${clock(s.p.we)}로 예약돼요.`}
+  if(t<0){h='설정';b=`목표 ${hrs(N)}, 누운 시각 ${clock(0)}. 시작하면 예상 알람 범위는 ${clock(s.p.ws)}~${clock(Math.min(s.p.we-1,s.p.L??Infinity))}예요.`}
   else if(t>=s.ring){al=true;h='울림';b=`${clock(s.ring)}에 울렸어요. ${REASON[s.dec.reason]}. 실제 잠든 시각(${clock(s.trueOn)}) + ${hrs(N)} = ${clock(s.trueOn+N*60)}.`}
   else if(t>=s.p.ws){al=true;h='알람 창';b=`스마트 알람 세션이 열렸어요. 예정된 ${clock(s.ring)}에 울려요.`}
-  else if(s.known!=null&&t>=s.known){h='잠듦';b=`${clock(s.known)} 확인에서 잠든 시각 ${clock(s.onset)}을 찾았어요 (수면검사 정답 ${clock(s.trueOn)}, 차이 ${Math.abs(Math.round(s.onset-s.trueOn))}분). 이제 창이 열리길 기다려요.`}
+  else if(s.known!=null&&t>=s.known){h='잠듦';b=`${clock(s.known)} 확인에서 잠든 시각 ${clock(s.onset)}을 찾았어요 (수면검사 정답 ${clock(s.trueOn)}, 차이 ${Math.abs(Math.round(s.onset-s.trueOn))}분). 알람을 기다리고 있어요.`}
   else{const nx=s.checks.find(c=>c>t);h='기록 중';b=`손목 움직임을 백그라운드로 기록하고 있어요.${nx?` 다음 확인 ${clock(nx)}.`:''}`}
   L.className='log'+(al?' al':'');L.innerHTML=`<b>${h}</b> · ${b}`;
 }
@@ -291,13 +682,13 @@ function draw(svg,a,z){
   // 재생 위치
   if(t>=0&&t>=a&&t<=z)o+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${ct+8}" stroke="var(--ink)" stroke-width="1.2" opacity=".7"/>`;
   // 축
-  const step=(z-a)>200?60:15;
+  const step=((z-a)>200?60:15)*(W<600?2:1);
   for(let m=Math.ceil(a/step)*step;m<=z;m+=step){const xx=x(m);if(xx<20||xx>W-20)continue;o+=`<text x="${xx}" y="${H-4}" text-anchor="middle">${clock(m)}</text>`}
   svg.innerHTML=o;
 }
 function drawAll(){
   const zEnd=Math.max(90,(S.known??0)+15);
-  $('h-zoom').textContent=`처음 ${zEnd}분: 15분마다 확인해서 잠든 시각을 찾는 구간`;
+  $('h-zoom').textContent=`잠들기까지 · 첫 ${zEnd}분`;
   draw($('zoom'),0,zEnd);draw($('full'),0,S.end);
 }
 const roZ=new ResizeObserver(()=>S&&drawAll());
@@ -309,26 +700,33 @@ function summary(){
   const on=rs.filter(r=>r.r==='onTarget').length;
   const mean=abs.reduce((a,b)=>a+b,0)/abs.length;
   $('accH').textContent=`31밤 중 ${w20}밤은 목표와 20분 안으로 울려요`;
-  $('figs').innerHTML=[[`${mean.toFixed(1)}분`,'실제 잠든 시각 + N과의 평균 차이'],[`${w10} / 31`,'10분 안으로 울린 밤'],[`${on} / 31`,'창 안에서 잠든 시각 + N에 정확히 울린 밤'],[hrs(N),'지금 설정한 목표 수면시간']].map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+  $('figs').innerHTML=[[`${mean.toFixed(1)}분`,'실제 잠든 시각 + 목표 시간과의 평균 차이'],[`${w10} / 31`,'10분 안으로 울린 밤'],[`${on} / 31`,'창 안에서 잠든 시각 + 목표 시간에 정확히 울린 밤'],[hrs(N),'지금 설정한 목표 수면시간']].map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
   const M=Math.max(30,...abs);
   $('diffs').innerHTML=rs.sort((a,b)=>a.diff-b.diff).map(r=>{const w=Math.abs(r.diff)/M*50,l=r.diff<0?50-w:50;const c=r.r==='onTarget'?'':r.r==='latestWake'?'l':r.r==='noOnsetFallback'?'f':'c';return `<div class="dr ${r.i===cur?'sel':''}"><span>밤 ${r.i+1}</span><div class="t"><i class="${c}" style="left:${l}%;width:${Math.max(.6,w)}%"></i></div><span>${r.diff>=0?'+':'−'}${Math.abs(Math.round(r.diff))}분</span></div>`}).join('');
 }
 
-function render(){screens();logLine();drawAll();$('scrub').value=t<0?0:Math.round(t/S.end*1000)}
+function render(){
+ const done=t>=S.ring,known=S.known!=null&&t>=S.known;
+ $('status').textContent=done?'알람 시각':known?'예정 알람':t<0?'예상 알람 범위':'수면 기록 중';
+ $('headline').textContent=done||known?clock(S.ring):clock(S.p.ws)+' – '+clock(Math.min(S.p.we-1,S.p.L??Infinity));
+ $('explain').textContent=done?REASON[S.dec.reason]:known?clock(S.onset)+'에 잠든 것으로 감지했어요.':missing?'센서 기록이 없을 때의 알람을 확인해 보세요.':S.p.L!=null&&S.p.L<=N*60?'기상 한도 때문에 목표 시간보다 일찍 울려요.':'손목 움직임으로 잠든 시각을 찾아 '+hrs(N)+' 뒤에 깨워드려요.';
+ $('goal').textContent=hrs(N);$('startTime').textContent=clock(0);$('cap').textContent=useLatest?clock(S.p.L):'없음';
+ $('now').textContent=clock(Math.max(t,0));$('end').textContent=clock(S.end);$('play').classList.toggle('running',playing);
+ screens();logLine();drawAll();$('scrub').value=t<0?0:Math.round(t/S.end*1000)}
 function reset(){S=sim(nights[cur]);t=-1;playing=false;started=false;$('play').textContent='재생';summary();render()}
-function loopStart(){cancelAnimationFrame(raf);last=performance.now();$('play').textContent='멈춤';raf=requestAnimationFrame(loop)}
+function loopStart(){render();cancelAnimationFrame(raf);last=performance.now();$('play').textContent='멈춤';raf=requestAnimationFrame(loop)}
 function loop(now){
   if(!playing)return;
   const dt=(now-last)/1000;last=now;
   // 창 근처와 처음 구간은 천천히, 긴 밤중은 빠르게
   const slow=t<(S.known??90)+5||(t>S.p.ws-5&&t<S.ring+2);
-  t+=dt*speed*(slow?3:30);
-  if(t>=S.ring+1&&t<S.ring+1+dt*speed*30){}
+  const previous=t;t+=dt*speed*(slow?3:30);
+  if(previous<S.ring&&t>=S.ring){t=S.ring;playing=false;$('play').textContent='계속'}
   if(t>=S.end){t=S.end;playing=false;$('play').textContent='처음부터'}
   render();
   if(playing)raf=requestAnimationFrame(loop);
 }
-$('play').onclick=()=>{if(t>=S.end){t=0}if(t<0)t=0;playing=!playing;if(playing)loopStart();else $('play').textContent='재생'};
+$('play').onclick=()=>{if(t>=S.end){t=0}if(t<0)t=0;playing=!playing;if(playing)loopStart();else {$('play').textContent='재생';render()}};
 $('speed').onclick=()=>{speed=speed===1?3:speed===3?0.5:1;$('speed').textContent='속도 ×'+speed};
 $('next').onclick=()=>{
   const ev=[0,...S.checks,S.known,S.p.ws,S.ring,S.ring+1].filter(v=>v!=null).sort((a,b)=>a-b);

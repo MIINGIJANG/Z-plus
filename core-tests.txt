@@ -8,6 +8,19 @@ PASS testMissingSamplesUseFirstAvailableTime
 PASS testLatestWakeReason
 PASS testMidnightCorrection
 PASS testOutsideNightRejected
+PASS testColdStartAndDuplicates
+PASS testLearnsEarlyAndLateWithBound
+PASS testRejectsWorseForecasts
+PASS testTwentyMinuteProtection
+PASS testEligibility
+PASS testSleepOverlapAndGaps
+PASS testAdjustedCannotChangeFallbackOrExceedBounds
+PASS testBlockFormatAndDuplicates
+PASS testMotionHistoryMigration
 PASS testSyntheticNightMatchesPython
 PASS testRealSubjectsMatchPython
 PASS testSaveRestoreBetweenChunks
+PASS 10-night replay, frozen offset, alarm target, reload, delayed HealthKit merge, deduplication, manual priority
+PASS motion archive timestamps, gaps, restart, partial final block, cancellation
+Test Suite 'All tests' passed at 2026-12-22 12:40:58.170.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 1.225 (1.229) seconds

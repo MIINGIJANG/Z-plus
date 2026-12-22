@@ -1,29 +1,97 @@
 import Foundation
 import HealthKit
+import SleepOnsetCore
+import WatchKit
 
-/// 개인 보정 자리: 건강 앱 수면 기록의 '처음 잠든 시각' 을 읽어 감지값과 비교한다.
-/// 1차 버전에서는 아침 화면에 보여 주고, 고친 값이 없을 때 다음 밤 창 위치 계산에 쓴다.
-/// (애플 수면 기록이 워치 안 건강 저장소에 언제 들어오는지는 기기에서 확인 필요)
-enum SleepHealthComparer {
-    private static let store = HKHealthStore()
+@MainActor
+final class SleepHealthComparer {
+    static let shared = SleepHealthComparer()
+    private let health = HKHealthStore()
+    private let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!
+    private var observer: HKObserverQuery?
+    private var syncing: Task<Void, Never>?
+    private var again = false
+    private let enabledKey = "sleepReadRequested"
+    var enabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
 
-    static func firstAsleep(after start: Date) async -> Date? {
-        guard HKHealthStore.isHealthDataAvailable(),
-              let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return nil }
-        do {
-            try await store.requestAuthorization(toShare: [], read: [type])
-        } catch {
-            return nil
+    // Request only on a user action in the foreground. Authorization completion
+    // does not establish whether HealthKit actually granted read access.
+    func connect() async {
+        guard HKHealthStore.isHealthDataAvailable() else {
+            NightStore.shared.healthStatus = "건강 앱을 사용할 수 없어요"
+            return
         }
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: start.addingTimeInterval(14 * 3600))
-        let asleep = HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue)
-        return await withCheckedContinuation { cont in
-            let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
-                                  sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, samples, _ in
-                let first = (samples as? [HKCategorySample])?.first { asleep.contains($0.value) }
-                cont.resume(returning: first?.startDate)
+        do {
+            try await health.requestAuthorization(toShare: [], read: [type])
+            UserDefaults.standard.set(true, forKey: enabledKey)
+            NightStore.shared.healthStatus = "건강 앱 연결 요청 완료 · 수면 기록 대기"
+            observe()
+            await sync()
+        } catch {
+            NightStore.shared.healthStatus = "건강 앱 권한 요청을 완료하지 못했어요"
+        }
+    }
+
+    func observe() {
+        guard enabled, observer == nil, HKHealthStore.isHealthDataAvailable() else { return }
+        let query = HKObserverQuery(sampleType: type, predicate: nil) { _, done, error in
+            Task { @MainActor in
+                defer { done() }
+                guard error == nil else { return }
+                await SleepHealthComparer.shared.sync()
             }
-            store.execute(q)
+        }
+        observer = query
+        health.execute(query)
+        health.enableBackgroundDelivery(for: type, frequency: .hourly) { success, _ in
+            if !success {
+                Task { @MainActor in NightStore.shared.deliveryWarning = true }
+            }
+        }
+    }
+
+    func sync() async {
+        guard enabled else { return }
+        if let syncing {
+            again = true
+            await syncing.value
+            return
+        }
+        let task = Task { @MainActor in
+            repeat {
+                again = false
+                await readRecent()
+            } while again
+            syncing = nil
+        }
+        syncing = task
+        await task.value
+    }
+
+    private func readRecent() async {
+        let store = NightStore.shared
+        store.closeStaleNight()
+        let pending = store.recentFinished
+        guard let earliest = pending.map({ $0.plan.start }).min() else { return }
+        let end = Date()
+        let predicate = HKQuery.predicateForSamples(withStart: earliest, end: end)
+        let query = HKSampleQueryDescriptor(predicates: [.categorySample(type: type, predicate: predicate)],
+                                            sortDescriptors: [SortDescriptor(\.startDate)])
+        do {
+            let results = try await query.result(for: health)
+            let stages: Set<Int> = [HKCategoryValueSleepAnalysis.asleepCore.rawValue,
+                                    HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
+                                    HKCategoryValueSleepAnalysis.asleepREM.rawValue]
+            let spans = results.compactMap { s -> SleepSpan? in
+                guard stages.contains(s.value), s.metadata?[HKMetadataKeyWasUserEntered] as? Bool != true,
+                      s.sourceRevision.productType?.hasPrefix("Watch") == true ||
+                      s.device?.model == "Watch" else { return nil }
+                return SleepSpan(s.startDate, s.endDate)
+            }
+            // Merge into the live records, even if the user archived a night during the query.
+            store.mergeHealth(spans, requested: Set(pending.map { $0.plan.start }))
+        } catch {
+            store.healthStatus = "건강 기록 조회 대기 중 · 다음 실행 때 다시 시도해요"
         }
     }
 }

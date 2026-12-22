@@ -5,35 +5,78 @@ import SwiftUI
 struct NightView: View {
     @EnvironmentObject var store: NightStore
 
+    @State private var confirmCancel = false
+
     var body: some View {
         if let night = store.current {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if let message = store.storageError { Text(message).foregroundStyle(.orange) }
-                    row("시작", night.plan.start)
-                    if let onset = night.engine.onsetDate {
-                        row("잠든 시각", onset)
-                    } else {
-                        Text("잠든 시점 확인 중").foregroundStyle(.secondary)
-                    }
-                    if let d = night.decision {
-                        row("알람", d.ringAt)
-                    } else {
-                        Text("알람 창 \(shortTime(night.plan.windowStart))~\(shortTime(AlarmPlanner.cutoff(night.plan)))")
-                            .font(.footnote)
-                    }
-                    if let last = night.lastCheck {
-                        Text("마지막 확인 \(shortTime(last)) · \(night.checkCount)회").font(.footnote).foregroundStyle(.secondary)
-                    }
                     if night.phase == .ringing {
-                        Button("알람 끄기") { NightController.shared.stopAlarm() }
-                            .buttonStyle(.borderedProminent)
+                        VStack(spacing: 7) {
+                            Image(systemName: "sunrise.fill")
+                                .font(.system(size: 30))
+                                .foregroundStyle(SleepPalette.accent)
+                                .accessibilityHidden(true)
+                            Text("일어날 시간이에요").font(.caption).foregroundStyle(.secondary)
+                            if let time = night.rangAt ?? night.decision?.ringAt {
+                                Text(shortTime(time))
+                                    .font(.system(size: 42, weight: .semibold, design: .rounded))
+                                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+                            }
+                            Button("알람 끄기") { NightController.shared.stopAlarm() }
+                                .buttonStyle(.borderedProminent).foregroundStyle(.black)
+                        }
+                        .frame(maxWidth: .infinity)
                     } else {
-                        Button("취소", role: .destructive) { NightController.shared.cancelNight() }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label(night.decision == nil ? "예상 알람 범위" : "예정 알람",
+                                  systemImage: "bell")
+                                .font(.caption)
+                                .foregroundStyle(SleepPalette.accent)
+                            if let time = night.decision?.ringAt {
+                                Text(shortTime(time))
+                                    .font(.system(size: 36, weight: .semibold, design: .rounded))
+                            } else {
+                                Text("\(shortTime(night.plan.windowStart))–\(shortTime(AlarmPlanner.cutoff(night.plan)))")
+                                    .font(.title3.weight(.semibold))
+                            }
+                        }
+                        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                        .background(SleepPalette.panel, in: RoundedRectangle(cornerRadius: 15))
+                    }
+                    if night.phase != .ringing {
+                        row("시작", night.plan.start)
+                        if let onset = night.estimate {
+                            row("잠든 시각", onset)
+                        } else {
+                            if night.checkCount > 0 && night.engine.lastSampleDate == nil {
+                                Text("아직 움직임 기록을 받지 못했어요. 입면을 못 찾으면 시작 시각으로 알람을 계산해요.")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            } else {
+                                Text("잠든 시점 확인 중").foregroundStyle(.secondary)
+                            }
+                        }
+                        if let samples = night.rawSamples {
+                            Text("움직임 \(samples)개 저장").font(.caption2)
+                        }
+                        if store.motionWarning { Text("움직임 파일 저장 실패").foregroundStyle(.orange) }
+                        if let last = night.lastCheck {
+                            Text("마지막 확인 \(shortTime(last)) · \(night.checkCount)회").font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Button("기록 취소", role: .destructive) { confirmCancel = true }
                     }
                 }
             }
-            .navigationTitle(night.phase == .recording ? "기록 중" : "잠듦")
+            .alert("기록을 취소할까요?", isPresented: $confirmCancel) {
+                Button("계속 기록", role: .cancel) {}
+                Button("기록 취소", role: .destructive) { NightController.shared.cancelNight() }
+            } message: {
+                Text("이번 수면의 알람도 취소돼요.")
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(night.phase == .ringing ? "알람" : (night.phase == .recording ? "기록 중" : "잠듦"))
         }
     }
 

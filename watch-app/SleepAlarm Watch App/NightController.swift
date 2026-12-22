@@ -10,7 +10,7 @@ import WatchKit
 ///   2. 30분 알람 창을 예약 (WKExtendedRuntimeSession.start(at:))  ← 밤중에는 다시 예약할 수 없음
 ///   3. 첫 백그라운드 새로고침 예약 (15분 뒤)
 /// 밤중 (백그라운드 새로고침, 1회 CPU 4초 이내)
-///   - 새 샘플을 읽어 잠든 시점 판단, 찾으면 새로고침 중단
+///   - 새 샘플을 읽어 잠든 시점 판단, 감지 후에는 원시 기록만 보관
 /// 알람 창 (세션이 도는 30분, 앱은 백그라운드에서 계속 실행됨)
 ///   - 남은 데이터를 마저 계산하고 '잠든 시각 + N시간' 을 창 안에서 맞춰 울림
 @MainActor
@@ -24,7 +24,7 @@ final class NightController: NSObject, ObservableObject {
 
     // MARK: - 시작 / 취소 (앱이 화면에 떠 있을 때)
 
-    enum StartError: Error { case recorderUnavailable, motionDenied, saveFailed }
+    enum StartError: Error { case recorderUnavailable, motionDenied, saveFailed, tooSoon }
 
     func startNight(sleepDuration: TimeInterval, latestWake: Date?) throws {
         guard SensorRecording.isAvailable else { throw StartError.recorderUnavailable }
@@ -32,9 +32,11 @@ final class NightController: NSObject, ObservableObject {
             throw StartError.motionDenied
         }
         let now = Date()
+        if let latestWake, latestWake.timeIntervalSince(now) <= 60 { throw StartError.tooSoon }
+        let profile = store.profile
         let plan = AlarmPlanner.plan(start: now, sleepDuration: sleepDuration, latestWake: latestWake,
-                                     latencyHistory: store.history.latencies)
-        guard store.save(NightStore.Night(plan: plan, engine: NightEngine(startDate: now), phase: .recording))
+                                     latencyHistory: sleepDuration >= 3600 ? profile.latencies : [])
+        guard store.save(NightStore.Night(plan: plan, engine: NightEngine(startDate: now), phase: .recording, appliedOffset: sleepDuration >= 3600 ? profile.offset : 0))
             else { throw StartError.saveFailed }
         // 창이 끝날 때까지 기록 (12시간 한도)
         SensorRecording.start(duration: plan.windowEnd.timeIntervalSince(now) + 10 * 60)
@@ -53,6 +55,9 @@ final class NightController: NSObject, ObservableObject {
         tickTimer?.invalidate()
         session?.invalidate()
         session = nil
+        if let start = store.current?.plan.start {
+            Task { await MotionArchive.shared.remove(start) }
+        }
         store.save(nil)
     }
 
@@ -67,18 +72,26 @@ final class NightController: NSObject, ObservableObject {
     }
 
     /// 백그라운드 새로고침에서 호출. 다음 예약을 먼저 하고 계산한다 (애플 권장).
-    func handleRefresh() {
-        guard var night = store.current, night.phase == .recording else { return }
-        if Date() < night.plan.windowStart.addingTimeInterval(-refreshInterval / 2) {
-            scheduleNextRefresh()
+    func handleRefresh() async {
+        store.closeStaleNight()
+        if store.needsWork { scheduleNextRefresh() }
+        checkOnset()
+        await store.capture(budget: 0.75)
+        if store.current == nil || store.current?.phase == .finished {
+            await SleepHealthComparer.shared.sync()
         }
+    }
+
+    private func checkOnset() {
+        guard var night = store.current, night.phase == .recording else { return }
+        guard Date() < night.plan.windowStart.addingTimeInterval(-60) else { return }
         // CPU 4초 / 실제 15초 한도 → 여유 있게 2초에서 멈춤
         SensorRecording.feed(&night.engine, until: Date(), deadline: Date().addingTimeInterval(2))
         night.lastCheck = Date()
         night.checkCount += 1
         if night.engine.onsetDate != nil {
             night.phase = .asleep
-            night.decision = AlarmPlanner.decide(plan: night.plan, onset: night.engine.onsetDate)
+            night.decide(at: Date())
         }
         store.save(night)
     }
@@ -110,17 +123,18 @@ final class NightController: NSObject, ObservableObject {
                 deadline: min(cutoff, now.addingTimeInterval(2)))
             if night.engine.onsetDate != nil { night.phase = .asleep }
         }
-        let decision = AlarmPlanner.decide(plan: night.plan, onset: night.engine.onsetDate)
-        night.decision = decision
+        night.decide(at: Date())
+        guard let decision = night.decision else { return }
         if Date() >= min(cutoff, decision.ringAt) {
             ring(night)
             return
         }
         store.save(night)
         let delay = max(0.05, decision.ringAt.timeIntervalSinceNow)
-        tickTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self, weak active] _ in
+        let sessionID = ObjectIdentifier(active)
+        tickTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                guard let active, self?.session === active else { return }
+                guard let current = self?.session, ObjectIdentifier(current) == sessionID else { return }
                 self?.tick()
             }
         }
@@ -157,6 +171,7 @@ final class NightController: NSObject, ObservableObject {
         guard var night = store.current else { return }
         night.phase = .finished
         store.save(night)
+        Task { await store.maintain(budget: 1) }
     }
 }
 

@@ -5,21 +5,20 @@ import SwiftUI
 /// 고친 값(또는 건강 앱 기록)은 다음 밤 알람 창 위치를 정하는 데 쓰인다.
 struct MorningView: View {
     @EnvironmentObject var store: NightStore
-    @State private var invalidTime = false
-    @State private var editing = false
-    @State private var edited = Date()
-
     var body: some View {
         if let night = store.current {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if let onset = night.correctedOnset ?? night.engine.onsetDate {
-                        Text("잠든 시각 \(shortTime(onset))").font(.headline)
+                    if let onset = night.correctedOnset ?? night.estimate {
+                        Label("잠든 시각", systemImage: "moon.fill").font(.caption).foregroundStyle(SleepPalette.accent)
+                        Text(shortTime(onset))
+                            .font(.system(size: 36, weight: .semibold, design: .rounded))
+                            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
                     } else {
                         Text("잠든 시점을 못 찾았어요").font(.headline)
                     }
                     if let rang = night.rangAt {
-                        Text("알람 \(shortTime(rang))").font(.footnote)
+                        Label("알람 \(shortTime(rang))", systemImage: "sunrise.fill").font(.headline).foregroundStyle(SleepPalette.dawn)
                     } else {
                         Text("알람 실행 기록이 없어요. 기본 시계 알람을 확인하세요.").foregroundStyle(.orange)
                     }
@@ -29,45 +28,21 @@ struct MorningView: View {
                         let reason = decision.reason
                         Text(Self.explain(reason)).font(.footnote).foregroundStyle(.secondary)
                     }
-                    if let hk = night.healthKitOnset {
-                        Text("건강 앱 기록 \(shortTime(hk))").font(.footnote)
+                    NightComparison(night: night)
+                    NavigationLink("잠든 시각 고치기") {
+                        EditOnsetView(night: night)
                     }
-                    if editing {
-                        DatePicker("실제 잠든 시각", selection: $edited, displayedComponents: .hourAndMinute)
-                        if invalidTime { Text("취침 시작부터 기상 사이로 골라 주세요").foregroundStyle(.orange) }
-                        Button("저장") {
-                            var n = night
-                            guard let t = AlarmPlanner.correctedTime(edited, from: night.plan.start,
-                                through: min(Date(), night.rangAt ?? night.plan.windowEnd)) else {
-                                invalidTime = true
-                                return
-                            }
-                            invalidTime = false
-                            n.correctedOnset = t
-                            store.save(n)
-                            editing = false
-                        }
-                    } else {
-                        Button("잠든 시각 고치기") {
-                            edited = night.correctedOnset ?? night.engine.onsetDate ?? night.plan.start
-                            editing = true
-                        }
+                    if !SleepHealthComparer.shared.enabled {
+                        Button("건강 앱 연결") { Task { await SleepHealthComparer.shared.connect() } }
                     }
-                    Button("건강 앱과 비교") {
-                        Task {
-                            let hk = await SleepHealthComparer.firstAsleep(after: night.plan.start)
-                            guard var n = store.current, n.plan.start == night.plan.start,
-                                  n.phase == .finished, let hk, hk >= n.plan.start,
-                                  hk <= (n.rangAt ?? n.plan.windowEnd) else { return }
-                            n.healthKitOnset = hk
-                            store.save(n)
-                        }
-                    }
+                    Text(store.healthStatus).font(.caption2)
+                    NavigationLink("자동 보정 상세") { LearningView() }
                     Button("확인") { store.archiveCurrent() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).foregroundStyle(.black)
                 }
             }
             .navigationTitle("지난밤")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
@@ -79,5 +54,47 @@ struct MorningView: View {
         case .latestWake: return "최대 기상 시각을 넘기지 않도록 앞당겼어요"
         case .noOnsetFallback: return "잠든 시점을 못 찾아 시작 시각 기준으로 울렸어요"
         }
+    }
+}
+
+private struct EditOnsetView: View {
+    @EnvironmentObject private var store: NightStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var edited: Date
+    @State private var invalidTime = false
+    private let nightStart: Date
+
+    init(night: NightStore.Night) {
+        nightStart = night.plan.start
+        _edited = State(initialValue: night.correctedOnset ?? night.estimate ?? night.plan.start)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 9) {
+                DatePicker("실제 잠든 시각", selection: $edited, displayedComponents: .hourAndMinute)
+                    .onChange(of: edited) { invalidTime = false }
+                if invalidTime {
+                    Text("취침 시작부터 기상 사이로 골라 주세요")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                if let error = store.storageError { Text(error).font(.footnote).foregroundStyle(.orange) }
+                Button("저장") { save() }
+                    .buttonStyle(.borderedProminent).foregroundStyle(.black)
+            }
+        }
+        .navigationTitle("입면 시각 수정")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func save() {
+        guard var night = store.current, night.plan.start == nightStart else { return }
+        guard let time = AlarmPlanner.correctedTime(edited, from: nightStart,
+            through: min(Date(), night.rangAt ?? night.plan.windowEnd)) else {
+            invalidTime = true
+            return
+        }
+        night.correctedOnset = time
+        if store.save(night) { dismiss() }
     }
 }

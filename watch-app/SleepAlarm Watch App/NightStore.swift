@@ -31,6 +31,30 @@ final class NightStore: ObservableObject {
         var healthKitOnset: Date?
         var lastCheck: Date?
         var checkCount = 0
+        var appliedOffset: Double?
+        var predictedOnset: Date?
+        var rawSamples: Int?
+        var emptyBlocks: Int?
+        var archivedSeconds: Int?
+        var rawComplete: Bool?
+        var reference: Date? { correctedOnset ?? healthKitOnset }
+        var estimate: Date? { predictedOnset ?? engine.onsetDate }
+        var captureEnd: Date { min(rangAt ?? plan.windowEnd, plan.windowEnd) }
+        var pair: Personalization.Pair? {
+            guard phase == .finished, let rangAt, let motion = engine.motion else { return nil }
+            return Personalization.Pair(start: plan.start, end: rangAt, raw: engine.onsetDate,
+                reference: reference, valid: motion.filter { $0.valid }.count,
+                count: motion.count, duration: plan.sleepDuration)
+        }
+        mutating func decide(at date: Date) {
+            if predictedOnset == nil, let raw = engine.onsetDate {
+                let frames = engine.motion ?? []
+                let reliable = frames.count >= 16 && frames.filter { $0.valid }.count * 10 >= frames.count * 9
+                predictedOnset = Personalization.adjusted(raw: raw, start: plan.start,
+                    observedUntil: date, offset: reliable ? (appliedOffset ?? 0) : 0)
+            }
+            decision = AlarmPlanner.decide(plan: plan, onset: estimate)
+        }
     }
 
     struct History: Codable {
@@ -42,15 +66,41 @@ final class NightStore: ObservableObject {
     @Published private(set) var current: Night?
     @Published private(set) var history = History()
 
+    @Published var healthStatus = "건강 앱 수면 읽기 연결 필요"
+    @Published var deliveryWarning = false
+    @Published var motionWarning = false
+    private var capturing = false
+
+    var finished: [Night] {
+        var records = history.nights
+        if let current, current.phase == .finished {
+            records.removeAll { $0.plan.start == current.plan.start }
+            records.append(current)
+        }
+        return records.filter { $0.plan.sleepDuration >= 3600 && $0.rangAt != nil }
+    }
+
+    var recentFinished: [Night] {
+        finished.filter { Date().timeIntervalSince($0.plan.start) < 7*86400 }
+    }
+
+    var profile: Personalization.Profile {
+        Personalization.Profile(finished.compactMap { $0.pair })
+    }
+
     private let fileURL: URL
     private let historyURL: URL
 
     private init() {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        var dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var settings = URLResourceValues()
+        settings.isExcludedFromBackup = true
+        try? dir.setResourceValues(settings)
         fileURL = dir.appendingPathComponent("night.json")
         historyURL = dir.appendingPathComponent("history.json")
         reload()
+        if SleepHealthComparer.shared.enabled { healthStatus = "자동 비교 대기 · 수면 읽기 권한 필요" }
     }
 
     func reload() {
@@ -63,7 +113,7 @@ final class NightStore: ObservableObject {
     func save(_ night: Night?) -> Bool {
         do {
             if let night {
-                try JSONEncoder().encode(night).write(to: fileURL, options: .atomic)
+                try JSONEncoder().encode(night).write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             } else if FileManager.default.fileExists(atPath: fileURL.path) {
                 try FileManager.default.removeItem(at: fileURL)
             }
@@ -89,32 +139,103 @@ final class NightStore: ObservableObject {
         save(night)
     }
 
-    /// 아침에 '확인' 을 누르면 지난 기록으로 옮긴다.
-    func archiveCurrent() {
-        guard let night = current else { return }
-        if night.plan.sleepDuration < 3600 { save(nil); return }
-        var history = self.history
-        let onset = night.correctedOnset ?? night.healthKitOnset ?? night.engine.onsetDate
-        if let onset, onset >= night.plan.start, onset <= (night.rangAt ?? night.plan.windowEnd) {
-            history.latencies.append(onset.timeIntervalSince(night.plan.start))
-        }
-        history.nights.append(night)
-        if history.nights.count > 30 { history.nights.removeFirst(history.nights.count - 30) }
-        history.latencies = Array(history.latencies.suffix(14))
+    private func commit(_ nights: [Night]) -> Bool {
+        let kept = Array(nights.sorted { $0.plan.start < $1.plan.start }.suffix(30))
+        let value = History(latencies: Personalization.Profile(kept.compactMap { $0.pair }).latencies, nights: kept)
         do {
-            try JSONEncoder().encode(history).write(to: historyURL, options: .atomic)
-            self.history = history
+            try JSONEncoder().encode(value).write(to: historyURL,
+                options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            history = value
+            return true
         } catch {
-            storageError = "기록을 저장하지 못했어요. 다시 시도해 주세요."
-            return
+            storageError = "지난 기록 저장 실패 · 다시 시도해 주세요"
+            return false
         }
-        save(nil)
+    }
+
+    func archiveCurrent() {
+        guard let night = current, night.phase == .finished else { return }
+        if night.plan.sleepDuration < 3600 { save(nil); return }
+        let others = history.nights.filter { $0.plan.start != night.plan.start }
+        if commit(others + [night]) { save(nil) }
+        Task { await SleepHealthComparer.shared.sync() }
+    }
+
+    func mergeHealth(_ spans: [SleepSpan], requested: Set<Date>) {
+        var records = history.nights
+        var changed = false
+        var matches = 0
+        for var night in recentFinished where requested.contains(night.plan.start) {
+            guard let end = night.rangAt, let label = Personalization.firstSleep(spans,
+                start: night.plan.start, end: end) else { continue }
+            matches += 1
+            guard label != night.healthKitOnset else { continue }
+            night.healthKitOnset = label
+            if current?.plan.start == night.plan.start {
+                save(night)
+            } else if let index = records.firstIndex(where: { $0.plan.start == night.plan.start }) {
+                records[index] = night
+                changed = true
+            }
+        }
+        if changed { _ = commit(records) }
+        healthStatus = matches == 0 ? "비교 대기 · 워치 수면 기록과 읽기 권한을 확인하세요" : "최근 7일 중 \(matches)밤 비교 완료"
+    }
+
+    var needsWork: Bool {
+        if let n = current, n.phase == .recording || n.phase == .asleep { return n.plan.sleepDuration >= 3600 }
+        return recentFinished.contains {
+            let age = Date().timeIntervalSince($0.captureEnd)
+            return (age < 12*3600 && $0.rawComplete != true)
+                || (age < 12*3600 && $0.healthKitOnset == nil && SleepHealthComparer.shared.enabled)
+        }
+    }
+
+    func capture(budget: Double) async {
+        guard !capturing else { return }
+        capturing = true
+        defer { capturing = false }
+        await MotionArchive.shared.prune()
+        let active = current.flatMap { $0.phase == .recording || $0.phase == .asleep ? $0 : nil }
+        guard let n = active ?? recentFinished.last(where: {
+            $0.rawComplete != true && Date().timeIntervalSince($0.plan.start) < 72*3600
+        }), n.plan.sleepDuration >= 3600, current?.phase != .ringing else { return }
+        let start = n.plan.start
+        do {
+            let r = try await MotionArchive.shared.collect(start: start, end: n.captureEnd, budget: budget)
+            func update(_ value: inout Night) {
+                value.rawSamples = r.samples
+                value.emptyBlocks = r.empty
+                value.archivedSeconds = r.seconds
+                value.rawComplete = r.seconds >= Int(value.captureEnd.timeIntervalSince(start))
+            }
+            if var live = current, live.plan.start == start {
+                update(&live)
+                save(live)
+            } else if let index = history.nights.firstIndex(where: { $0.plan.start == start }) {
+                var records = history.nights
+                update(&records[index])
+                _ = commit(records)
+            } else {
+                await MotionArchive.shared.remove(start)
+            }
+            motionWarning = false
+        } catch {
+            motionWarning = true
+        }
+    }
+
+    func maintain(budget: Double) async {
+        closeStaleNight()
+        await SleepHealthComparer.shared.sync()
+        await capture(budget: budget)
+        if needsWork { NightController.shared.scheduleNextRefresh() }
     }
 
     private func publishForComplication() {
         let d = UserDefaults(suiteName: Self.appGroup)
         d?.set(current?.phase.rawValue, forKey: "phase")
-        d?.set(current?.engine.onsetDate, forKey: "onset")
+        d?.set(current?.estimate, forKey: "onset")
         d?.set(current?.decision?.ringAt ?? current?.plan.windowStart, forKey: "alarm")
         WidgetCenter.shared.reloadAllTimelines()
     }

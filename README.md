@@ -3,11 +3,15 @@
 [![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-1d1d1f?style=flat-square&logo=github&logoColor=white)](https://miingijang.github.io/Z-plus/)
 [![Tests](https://img.shields.io/github/actions/workflow/status/MIINGIJANG/Z-plus/test.yml?style=flat-square&label=tests)](https://github.com/MIINGIJANG/Z-plus/actions/workflows/test.yml)
 
-Z+는 정해진 시각이 아니라 애플워치가 잠든 시점을 감지한 순간부터 목표 수면시간 N시간이 지나면 울리는 알람이에요. 손목 움직임으로 잠든 시각을 추정하는 모델과 이를 쓰는 watchOS 앱 초안이 들어 있어요. 실험실 데이터 31명으로 검증했을 때 잠든 시점 오차는 평균 9.4분이고, 집에서의 정확도와 워치 알람 전달은 아직 검증하지 못했어요.
+Z+는 정해진 시각이 아니라 애플워치가 잠든 시점을 감지한 순간부터 목표 수면시간 N시간이 지나면 울리는 알람이에요. 손목 움직임으로 잠든 시각을 추정하는 모델과 이를 쓰는 watchOS 앱 초안이 들어 있어요. 실험실 데이터 31명으로 검증했을 때 잠든 시점 오차는 평균 9.5분이고, 집에서의 정확도와 워치 알람 전달은 아직 검증하지 못했어요.
 
 **자세한 내용은 [프로젝트 개요 문서](docs/overview.md)를 참고하세요.**
 
 <img src="docs/assets/demo-iphone.webp" width="300">
+
+## 최신 개발 기록 (2026-12-22)
+
+건강 앱 수면 기록과 자동 비교, 야간 기록 보존, 개인 입면 보정, 원시 센서 기록 및 워치 UI를 개선했어요. [자동 보정판 설치와 검증 안내](watch-app/WATCH-START.md)를 참고하세요. 실제 워치 진동과 밤새 수집은 아직 미검증이에요.
 
 ## 시작하기
 
@@ -27,14 +31,13 @@ cd Z-plus/watch-app/SleepOnsetCore
 swift test --skip ReferenceTests.testRealSubjectsMatchPython
 ```
 
-3. 앱 프로젝트를 만드세요:
+3. 포함된 Xcode 프로젝트를 여세요:
 
 ```bash
-brew install xcodegen
-cd Z-plus/watch-app && xcodegen
+open Z-plus/watch-app/SleepAlarm.xcodeproj
 ```
 
-팀, 번들 ID, App Group을 내 계정에 맞추는 방법은 [watch-app/README.md](watch-app/README.md)의 "Xcode 에서 열기"를 참고하세요.
+팀, 번들 ID, App Group을 내 계정에 맞추는 방법은 [설치 및 검증 안내](watch-app/WATCH-START.md)를 참고하세요.
 
 ## 문서
 

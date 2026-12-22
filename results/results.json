@@ -1,0 +1,198 @@
+{
+ "n_subjects": 31,
+ "variants": {
+  "realtime": {
+   "auc": 0.784,
+   "wake_correct_at_90pct_sleep_correct": 0.572,
+   "accuracy_at_90pct_sleep_correct": 0.87
+  },
+  "realtime_plus_time": {
+   "auc": 0.777,
+   "wake_correct_at_90pct_sleep_correct": 0.573,
+   "accuracy_at_90pct_sleep_correct": 0.87
+  },
+  "motion_only_realtime": {
+   "auc": 0.79,
+   "wake_correct_at_90pct_sleep_correct": 0.573,
+   "accuracy_at_90pct_sleep_correct": 0.87
+  },
+  "walch_style_centered": {
+   "auc": 0.745,
+   "wake_correct_at_90pct_sleep_correct": 0.524,
+   "accuracy_at_90pct_sleep_correct": 0.866
+  }
+ },
+ "onset": {
+  "realtime_model": {
+   "n": 31,
+   "missed": 0,
+   "vs_first_sleep_epoch": {
+    "mean_abs_err_min": 9.4,
+    "median_abs_err_min": 8.0,
+    "mean_signed_err_min": 3.7,
+    "within_10min_pct": 68,
+    "within_20min_pct": 97,
+    "worst_abs_err_min": 37.5
+   },
+   "vs_persistent_sleep_10min": {
+    "mean_abs_err_min": 9.3,
+    "median_abs_err_min": 7.5,
+    "mean_signed_err_min": 0.1
+   },
+   "confirm_delay_min_median": 3.0,
+   "chosen_params": [
+    [
+     0.5,
+     4
+    ],
+    [
+     0.5,
+     6
+    ]
+   ]
+  },
+  "motion_only_model": {
+   "n": 31,
+   "missed": 0,
+   "vs_first_sleep_epoch": {
+    "mean_abs_err_min": 9.2,
+    "median_abs_err_min": 7.5,
+    "mean_signed_err_min": 3.6,
+    "within_10min_pct": 68,
+    "within_20min_pct": 97,
+    "worst_abs_err_min": 37.5
+   },
+   "vs_persistent_sleep_10min": {
+    "mean_abs_err_min": 9.2,
+    "median_abs_err_min": 7.5,
+    "mean_signed_err_min": 0.0
+   },
+   "confirm_delay_min_median": 3.0,
+   "chosen_params": [
+    [
+     0.5,
+     6
+    ]
+   ]
+  },
+  "stillness_rule": {
+   "n": 31,
+   "missed": 0,
+   "vs_first_sleep_epoch": {
+    "mean_abs_err_min": 8.3,
+    "median_abs_err_min": 4.0,
+    "mean_signed_err_min": -5.8,
+    "within_10min_pct": 71,
+    "within_20min_pct": 87,
+    "worst_abs_err_min": 44.5
+   },
+   "vs_persistent_sleep_10min": {
+    "mean_abs_err_min": 10.7,
+    "median_abs_err_min": 6.5,
+    "mean_signed_err_min": -9.4
+   },
+   "confirm_delay_min_median": 7.0,
+   "chosen_params": [
+    [
+     -0.3,
+     10
+    ],
+    [
+     -0.3,
+     14
+    ]
+   ]
+  }
+ },
+ "alarm": {
+  "5h": {
+   "mode_since_onset": {
+    "n": 26,
+    "mean_abs_alarm_err_min": 9.9,
+    "true_sleep_mean_min": 288.1,
+    "true_sleep_min_range": [
+     250,
+     308
+    ]
+   },
+   "mode_sleep_only": {
+    "n": 22,
+    "true_sleep_mean_min": 343.5,
+    "mean_abs_err_vs_target_min": 46.7
+   }
+  },
+  "6h": {
+   "mode_since_onset": {
+    "n": 24,
+    "mean_abs_alarm_err_min": 9.9,
+    "true_sleep_mean_min": 345.3,
+    "true_sleep_min_range": [
+     306,
+     368
+    ]
+   },
+   "mode_sleep_only": {
+    "n": 18,
+    "true_sleep_mean_min": 401.2,
+    "mean_abs_err_vs_target_min": 45.4
+   }
+  },
+  "7h": {
+   "mode_since_onset": {
+    "n": 24,
+    "mean_abs_alarm_err_min": 9.9,
+    "true_sleep_mean_min": 402.3,
+    "true_sleep_min_range": [
+     364,
+     428
+    ]
+   },
+   "mode_sleep_only": {
+    "n": 4,
+    "true_sleep_mean_min": 402.2,
+    "mean_abs_err_vs_target_min": 25.5
+   }
+  }
+ },
+ "final_model": {
+  "features": [
+   "move_5m",
+   "move_15m",
+   "move_max_10m",
+   "still_frac_10m",
+   "hr_vs_baseline",
+   "hr_sd_10m"
+  ],
+  "mean": [
+   0.09365143408276154,
+   0.10097948880029885,
+   0.596555759292435,
+   0.9493434544118614,
+   0.08654518911962418,
+   2.7360000521915184
+  ],
+  "scale": [
+   0.14532492622112525,
+   0.13491626638227566,
+   0.6383723384893747,
+   0.09629378815490379,
+   0.5665523659281716,
+   2.537703627187677
+  ],
+  "coef": [
+   -0.47377040972298584,
+   -0.36274687312122295,
+   -0.2641780502807829,
+   0.340062283208728,
+   0.025265096757360668,
+   0.04799454206701549
+  ],
+  "intercept": 0.4703356113684434,
+  "onset_rule": {
+   "prob_threshold": 0.5,
+   "consecutive_epochs": 6,
+   "epoch_seconds": 30.0
+  },
+  "note": "p(잠) = sigmoid(intercept + sum(coef * (x-mean)/scale)). 연속 k epoch 동안 p>=threshold 이면 그 첫 epoch 을 잠든 시점으로."
+ }
+}

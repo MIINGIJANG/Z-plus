@@ -1,0 +1,321 @@
+{
+ "n_subjects": 31,
+ "epoch_auc": 0.833,
+ "onset": {
+  "missed": 0,
+  "mean_abs_err_min": 9.5,
+  "median_abs_err_min": 7.5,
+  "mean_signed_err_min": 4.7,
+  "within_10min_pct": 65,
+  "within_20min_pct": 97,
+  "worst_abs_err_min": 24.0,
+  "confirm_delay_min_median": 3.0,
+  "chosen_params": [
+   [
+    0.5,
+    6,
+    10
+   ],
+   [
+    0.5,
+    6,
+    30
+   ]
+  ]
+ },
+ "sleep_latency_from_start_min": {
+  "true": {
+   "median": 18.0,
+   "p90": 28.0,
+   "max": 45.0,
+   "within_30_pct": 90
+  },
+  "detected": {
+   "median": 22.5,
+   "p90": 29.5,
+   "max": 40.0,
+   "within_30_pct": 90
+  }
+ },
+ "per_subject": [
+  {
+   "subject": "1066528",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 25.0,
+   "det_min": 12.0,
+   "conf_min": 15.0
+  },
+  {
+   "subject": "1360686",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 45.0,
+   "det_min": 21.0,
+   "conf_min": 24.0
+  },
+  {
+   "subject": "1449548",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 15.0,
+   "det_min": 26.0,
+   "conf_min": 29.0
+  },
+  {
+   "subject": "1455390",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.0,
+   "det_min": 29.5,
+   "conf_min": 32.5
+  },
+  {
+   "subject": "1818471",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 12.5,
+   "det_min": 21.5,
+   "conf_min": 24.5
+  },
+  {
+   "subject": "2598705",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 16.5,
+   "det_min": 26.0,
+   "conf_min": 29.0
+  },
+  {
+   "subject": "2638030",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 28.0,
+   "det_min": 29.5,
+   "conf_min": 32.5
+  },
+  {
+   "subject": "3509524",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 14.5,
+   "det_min": 20.5,
+   "conf_min": 23.5
+  },
+  {
+   "subject": "3997827",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 18.0,
+   "det_min": 25.5,
+   "conf_min": 28.5
+  },
+  {
+   "subject": "4018081",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 10.5,
+   "det_min": 22.5,
+   "conf_min": 25.5
+  },
+  {
+   "subject": "4314139",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 15.5,
+   "det_min": 21.5,
+   "conf_min": 24.5
+  },
+  {
+   "subject": "4426783",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 13.0,
+   "det_min": 22.0,
+   "conf_min": 25.0
+  },
+  {
+   "subject": "46343",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.5,
+   "det_min": 19.5,
+   "conf_min": 22.5
+  },
+  {
+   "subject": "5132496",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 30,
+   "true_min": 11.0,
+   "det_min": 25.0,
+   "conf_min": 28.0
+  },
+  {
+   "subject": "5383425",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 9.5,
+   "det_min": 28.0,
+   "conf_min": 31.0
+  },
+  {
+   "subject": "5498603",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 10.5,
+   "det_min": 27.0,
+   "conf_min": 30.0
+  },
+  {
+   "subject": "5797046",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 18.5,
+   "det_min": 22.0,
+   "conf_min": 25.0
+  },
+  {
+   "subject": "6220552",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.0,
+   "det_min": 40.0,
+   "conf_min": 43.0
+  },
+  {
+   "subject": "759667",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 6.0,
+   "det_min": 12.5,
+   "conf_min": 15.5
+  },
+  {
+   "subject": "7749105",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.5,
+   "det_min": 16.0,
+   "conf_min": 19.0
+  },
+  {
+   "subject": "781756",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 26.5,
+   "det_min": 28.5,
+   "conf_min": 31.5
+  },
+  {
+   "subject": "8000685",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 10.5,
+   "det_min": 18.0,
+   "conf_min": 21.0
+  },
+  {
+   "subject": "8173033",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.0,
+   "det_min": 36.0,
+   "conf_min": 39.0
+  },
+  {
+   "subject": "8258170",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 41.0,
+   "det_min": 22.5,
+   "conf_min": 25.5
+  },
+  {
+   "subject": "844359",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 33.0,
+   "det_min": 26.0,
+   "conf_min": 29.0
+  },
+  {
+   "subject": "8530312",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 21.5,
+   "det_min": 29.0,
+   "conf_min": 32.0
+  },
+  {
+   "subject": "8686948",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.0,
+   "det_min": 36.5,
+   "conf_min": 39.5
+  },
+  {
+   "subject": "8692923",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 23.5,
+   "det_min": 26.0,
+   "conf_min": 29.0
+  },
+  {
+   "subject": "9106476",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 9.0,
+   "det_min": 15.0,
+   "conf_min": 18.0
+  },
+  {
+   "subject": "9618981",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 7.0,
+   "det_min": 17.0,
+   "conf_min": 20.0
+  },
+  {
+   "subject": "9961348",
+   "thr": 0.5,
+   "k": 6,
+   "warmup": 10,
+   "true_min": 14.0,
+   "det_min": 18.5,
+   "conf_min": 21.5
+  }
+ ]
+}

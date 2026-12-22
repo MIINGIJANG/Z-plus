@@ -7,6 +7,9 @@ public struct NightEngine: Codable, Equatable {
     public private(set) var counter = ActivityCounter()
     public private(set) var detector = OnsetDetector()
 
+    // Aligned to startDate, one entry every 30 seconds. Nil on legacy records.
+    public private(set) var motion: [EpochActivity]? = []
+
     public init(startDate: Date) {
         self.startDate = startDate
     }
@@ -15,6 +18,7 @@ public struct NightEngine: Codable, Equatable {
     public mutating func ingest(date: Date, x: Double, y: Double, z: Double) {
         let t = date.timeIntervalSince(startDate)
         for epoch in counter.feed(t: t, x: x, y: y, z: z) {
+            motion?.append(epoch)
             detector.push(epoch)
         }
     }

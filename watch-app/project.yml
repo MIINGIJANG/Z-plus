@@ -32,12 +32,13 @@ targets:
         WKApplication: true
         WKWatchOnly: true
         NSMotionUsageDescription: 잠든 시점을 알기 위해 밤새 손목 움직임을 기록해요.
-        NSHealthShareUsageDescription: 건강 앱 수면 기록과 잠든 시각을 비교해요.
+        NSHealthShareUsageDescription: 워치 수면 단계를 읽어 매일 입면 오차를 비교하고 다음 알람을 보정해요.
         WKBackgroundModes: [alarm]
     entitlements:
       path: "SleepAlarm Watch App/SleepAlarm.entitlements"
       properties:
         com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
         com.apple.security.application-groups: [group.com.example.sleepalarm]
   SleepAlarmComplication:
     type: app-extension
