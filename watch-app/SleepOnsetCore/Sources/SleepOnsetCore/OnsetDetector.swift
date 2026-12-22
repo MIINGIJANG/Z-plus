@@ -37,12 +37,13 @@ public struct OnsetDetector: Codable, Equatable {
         if recent.count > 30 { recent.removeFirst() }
         let last10 = recent.suffix(10)
         let last20 = recent.suffix(20)
-        let features = [
-            last10.reduce(0, +) / Double(last10.count),
-            recent.reduce(0, +) / Double(recent.count),
-            last20.max() ?? 0,
-            Double(last20.filter { $0 < ModelParameters.stillThreshold }.count) / Double(last20.count),
-        ]
+        // 한 식으로 묶으면 일부 Swift 버전이 타입 추론을 끝내지 못해 나눠 계산한다
+        let mean5: Double = last10.reduce(0.0, +) / Double(last10.count)
+        let mean15: Double = recent.reduce(0.0, +) / Double(recent.count)
+        let max10: Double = last20.max() ?? 0.0
+        let stillCount: Int = last20.filter { (v: Double) -> Bool in v < ModelParameters.stillThreshold }.count
+        let still10: Double = Double(stillCount) / Double(last20.count)
+        let features: [Double] = [mean5, mean15, max10, still10]
         let p = Self.probability(features: features)
         probabilities.append(p)
         let i = epochCount

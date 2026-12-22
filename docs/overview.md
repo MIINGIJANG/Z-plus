@@ -13,6 +13,7 @@
 
 | Revision date <img width="10%"> | Version # <img width="10%"> | Description <img width="10%"> | Author <img width="10%"> |
 | --- | --- | --- | --- |
+| 2026년 12월 22일 | 자동 보정판 | 건강 앱 자동 비교 · 개인 입면 보정 · 원시 센서 기록 · 워치 UI 개선 | 장민기 |
 | 2026년 12월 17일 목요일 <img height="50"> | v1.0 | 소스코드 공개 · 문서 정리 | 장민기 |
 
 ---
@@ -25,7 +26,7 @@ Z+는 정해진 시각이 아니라, 애플워치가 잠든 시점을 감지한 
 |------|------|
 | 모델 | 로지스틱 회귀 (움직임 특징 4개), 계수는 `watch-app/model/model_motion.json` |
 | 판단 로직 | 순수 Swift 패키지 `SleepOnsetCore` (파이썬 원본과 같은 계산) |
-| 앱 | watchOS 앱 `SleepAlarm Watch App` + 컴플리케이션, XcodeGen(`project.yml`) |
+| 앱 | watchOS 앱 `SleepAlarm Watch App` + 컴플리케이션, Xcode 프로젝트 포함 (`SleepAlarm.xcodeproj`, 설치는 `watch-app/WATCH-START.md`) |
 | 학습·평가 데이터 | Sleep-Accel (PhysioNet, ODC-By 1.0) 31명, 저장소에는 넣지 않음 |
 | 언어 | Python (연구), Swift (앱) |
 | 테스트 | XCTest (`swift test`), 합성 밤 데이터 사용 |
