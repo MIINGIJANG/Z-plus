@@ -8,4 +8,4 @@ Z+는 사용자 데이터와 앱의 보안을 가장 중요하게 생각해요. 
 
 ## 연락처
 
-GitHub로 제보하기 어렵다면 [mingijang@yu.ac.kr](mailto:mingijang@yu.ac.kr)로 메일을 보내주세요.
+GitHub로 제보하기 어렵다면 [min030415y11@icloud.com](mailto:min030415y11@icloud.com)으로 메일을 보내주세요.
