@@ -17,7 +17,11 @@ struct LearningView: View {
                     Text(String(format: "%.1f분 → %.1f분", before/60, after/60))
                 }
                 Text("5밤 학습 후 최소 4밤에서 개선될 때만 최대 10분 보정해요.").foregroundStyle(.secondary)
-                Text(store.healthStatus)
+                if busy {
+                    ProgressView("수면 기록 확인 중")
+                } else {
+                    Text(store.healthStatus)
+                }
                 if store.deliveryWarning {
                     Text("백그라운드 수신 불가 · 앱을 열 때 다시 비교해요").foregroundStyle(.orange)
                 }

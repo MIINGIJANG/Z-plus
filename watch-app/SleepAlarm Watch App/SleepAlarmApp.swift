@@ -7,6 +7,28 @@ enum SleepPalette {
     static let panel = Color(red: 0.12, green: 0.12, blue: 0.13)
 }
 
+/// Keep wake and bedtime actions full-width, with light feedback on repeated taps.
+struct SleepActionStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 8)
+            .background(SleepPalette.accent, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.83 : 1) : 0.48)
+            .scaleEffect(
+                x: configuration.isPressed && !reduceMotion ? 0.985 : 1,
+                y: configuration.isPressed && !reduceMotion ? 0.95 : 1
+            )
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 @main
 struct SleepAlarmApp: App {
     @WKApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -71,7 +93,7 @@ private struct WelcomeView: View {
                 }.disabled(connecting)
                 Text(store.healthStatus).foregroundStyle(.secondary)
                 Button("취침 설정") { onContinue() }
-                    .buttonStyle(.borderedProminent).foregroundStyle(.black)
+                    .buttonStyle(SleepActionStyle())
                     .disabled(connecting)
             }.font(.footnote)
         }

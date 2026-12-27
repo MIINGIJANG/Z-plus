@@ -5,12 +5,13 @@ import SwiftUI
 /// 고친 값(또는 건강 앱 기록)은 다음 밤 알람 창 위치를 정하는 데 쓰인다.
 struct MorningView: View {
     @EnvironmentObject var store: NightStore
+    @State private var showComparison = false
     var body: some View {
         if let night = store.current {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if let onset = night.correctedOnset ?? night.estimate {
-                        Label("잠든 시각", systemImage: "moon.fill").font(.caption).foregroundStyle(SleepPalette.accent)
+                        Label(night.correctedOnset == nil ? "잠든 시각" : "수정한 입면 시각", systemImage: night.correctedOnset == nil ? "moon.fill" : "checkmark.circle.fill").font(.caption).foregroundStyle(SleepPalette.accent)
                         Text(shortTime(onset))
                             .font(.system(size: 36, weight: .semibold, design: .rounded))
                             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
@@ -28,7 +29,10 @@ struct MorningView: View {
                         let reason = decision.reason
                         Text(Self.explain(reason)).font(.footnote).foregroundStyle(.secondary)
                     }
-                    NightComparison(night: night)
+                    Button(showComparison ? "비교 상세 접기" : "건강 앱 비교 상세") {
+                        showComparison.toggle()
+                    }
+                    if showComparison { NightComparison(night: night) }
                     NavigationLink("잠든 시각 고치기") {
                         EditOnsetView(night: night)
                     }
@@ -38,7 +42,7 @@ struct MorningView: View {
                     Text(store.healthStatus).font(.caption2)
                     NavigationLink("자동 보정 상세") { LearningView() }
                     Button("확인") { store.archiveCurrent() }
-                        .buttonStyle(.borderedProminent).foregroundStyle(.black)
+                        .buttonStyle(SleepActionStyle())
                 }
             }
             .navigationTitle("지난밤")
@@ -80,7 +84,7 @@ private struct EditOnsetView: View {
                 }
                 if let error = store.storageError { Text(error).font(.footnote).foregroundStyle(.orange) }
                 Button("저장") { save() }
-                    .buttonStyle(.borderedProminent).foregroundStyle(.black)
+                    .buttonStyle(SleepActionStyle())
             }
         }
         .navigationTitle("입면 시각 수정")

@@ -8,6 +8,7 @@ struct SetupView: View {
     @AppStorage("sleepHours") private var hours = 7.0
     @AppStorage("useLatestWake") private var useLatestWake = true
     @AppStorage("latestWake") private var latestWakeStamp = SetupView.defaultLatestWake().timeIntervalSinceReferenceDate
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var errorText: String?
     @State private var showWakeSettings = false
     @State private var batteryWarning: String?
@@ -24,7 +25,9 @@ struct SetupView: View {
                         .minimumScaleFactor(0.55)
                 }
                 Button {
-                    showWakeSettings.toggle()
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                        showWakeSettings.toggle()
+                    }
                 } label: {
                     HStack {
                         LabeledContent("기상 한도",
@@ -53,8 +56,8 @@ struct SetupView: View {
                     Text("기상 한도 때문에 목표 시간보다 일찍 울려요").font(.footnote).foregroundStyle(.orange)
                 }
                 if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red) }
-                Button { start() } label: { Label("수면 시작", systemImage: "moon.fill").foregroundStyle(.black) }
-                    .buttonStyle(.borderedProminent)
+                Button { start() } label: { Label("수면 시작", systemImage: "moon.fill") }
+                    .buttonStyle(SleepActionStyle())
                 NavigationLink("자동 보정 · \(store.profile.pairs.count)밤") { LearningView() }
                 if !SleepHealthComparer.shared.enabled {
                     Button("건강 앱 연결") { Task { await SleepHealthComparer.shared.connect() } }

@@ -5,6 +5,7 @@ import SwiftUI
 struct NightView: View {
     @EnvironmentObject var store: NightStore
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmCancel = false
 
     var body: some View {
@@ -25,7 +26,7 @@ struct NightView: View {
                                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
                             }
                             Button("알람 끄기") { NightController.shared.stopAlarm() }
-                                .buttonStyle(.borderedProminent).foregroundStyle(.black)
+                                .buttonStyle(SleepActionStyle())
                         }
                         .frame(maxWidth: .infinity)
                     } else {
@@ -36,6 +37,7 @@ struct NightView: View {
                                 .foregroundStyle(SleepPalette.accent)
                             if let time = night.decision?.ringAt {
                                 Text(shortTime(time))
+                                    .contentTransition(.numericText())
                                     .font(.system(size: 36, weight: .semibold, design: .rounded))
                             } else {
                                 Text("\(shortTime(night.plan.windowStart))–\(shortTime(AlarmPlanner.cutoff(night.plan)))")
@@ -45,6 +47,7 @@ struct NightView: View {
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(10)
                         .background(SleepPalette.panel, in: RoundedRectangle(cornerRadius: 15))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: night.decision?.ringAt)
                     }
                     if night.phase != .ringing {
                         row("시작", night.plan.start)
